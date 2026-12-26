@@ -3,10 +3,10 @@
 **Course:** MITM 5423 Pervasive Media Computing (Assignment 2 Prototype)  
 **Faculty:** Fakulti Teknologi Maklumat & Komunikasi (FTMK), Universiti Teknikal Malaysia Melaka (UTeM)  
 **Team:**
-- Muhammad Syafiq bin Khairuddin (`M032610011`) — Project & Evaluation Lead
-- Nur Shahirah Abdul Aziz (`M032520021`) — Sensing & Simulator Lead
-- Nur Syaza Ariqa binti Md Sulaiman (`M032520022`) — Edge & Communication Lead
-- Naim Baihaqi bin Khairul Azman (`M032520023`) — Interaction & Media Lead
+- Muhammad Syafiq bin Khairuddin (`M032610011`) — Team Leader & Technical Lead (Prototype Engineering, Evaluation, Report & Video Production)
+- Nur Shahirah Abdul Aziz (`M032520021`) — Presentation Slides & Demo Narration (Part 2: BLE & Rule R1)
+- Nur Syaza Ariqa binti Md Sulaiman (`M032520022`) — Presentation Slides & Demo Narration (Part 4: Safety Rules & Baseline)
+- Naim Baihaqi bin Khairul Azman (`M032520023`) — Presentation Slides & Demo Narration (Part 3: QR Fallback & Offline PWA)
 
 ---
 
