@@ -1,0 +1,6 @@
+participant_id,condition,baseline_time_sec,fixpoint_time_sec,baseline_sus,fixpoint_sus,baseline_errors,fixpoint_errors,baseline_correct_version,fixpoint_correct_version,notes
+P01,C1_Normal,,,,,,,,,
+P02,C1_Normal,,,,,,,,,
+P03,C2_Offline,,,,,,,,,
+P04,C2_Offline,,,,,,,,,
+P05,C3_Noise80dBA,,,,,,,,,

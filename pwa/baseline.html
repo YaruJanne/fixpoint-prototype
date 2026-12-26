@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixPoint — Credible Simpler Baseline (Shared-Drive PDF Folder)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-badge">FP</span> Baseline • Shared-Drive PDFs</div>
+    <nav class="topnav">
+      <a href="/hub">Home Hub</a>
+      <a href="/3d">3D Factory Twin</a>
+      <a href="/">Technician App</a>
+      <a href="/simulator">Simulator Control</a>
+      <a href="/baseline" class="active">Baseline PDF</a>
+      <a href="/qr-sheet">QR Sheet</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="banner info">
+      <strong>Credible Simpler Baseline (Evaluation Control):</strong> Mirrors current factory practice—manually searching a shared-drive PDF folder by machine model and fault code, with no automatic version check.
+    </div>
+
+    <section class="card">
+      <h1 style="margin-top:0;font-size:1.25rem;">Usability Trial Timer (Baseline Condition)</h1>
+      <div class="btn-row">
+        <button id="btnStartTrial" class="btn btn-primary" type="button">Start Baseline Trial Timer</button>
+        <button id="btnStopTrial" class="btn btn-success hidden" type="button">Found Correct Procedure (Stop)</button>
+      </div>
+      <p id="timerDisplay" class="mono" style="margin-top:10px;font-weight:700;">Timer: 0.0 s • Simulated PDF transfer: 0 KB</p>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;font-size:1.1rem;">Shared Drive: \\PLANT-NAS\Maintenance\SMT_Manuals\</h2>
+      <label for="searchBox" class="muted" style="font-weight:700;">Filter manuals by machine or fault code:</label>
+      <input id="searchBox" type="text" placeholder="Type e.g. SMT-P1 or E-217..." style="margin-top:6px;margin-bottom:12px;" />
+
+      <div id="docList">Loading manuals...</div>
+    </section>
+
+    <section id="docViewer" class="card hidden">
+      <h2 id="vTitle" style="margin-top:0;"></h2>
+      <p id="vMeta" class="muted"></p>
+      <div id="vWarn" class="banner danger hidden"></div>
+      <div id="vBody"></div>
+    </section>
+  </main>
+
+  <script>
+    let docs = [];
+    let startTs = null;
+    let timerHandle = null;
+    let totalKb = 0;
+
+    async function loadDocs() {
+      const r = await fetch("/api/baseline-docs");
+      docs = await r.json();
+      renderDocs("");
+    }
+
+    function renderDocs(q) {
+      const needle = q.trim().toLowerCase();
+      const filtered = docs.filter((d) =>
+        !needle ||
+        d.doc_id.toLowerCase().includes(needle) ||
+        d.machine.toLowerCase().includes(needle) ||
+        d.category.toLowerCase().includes(needle) ||
+        d.summary.toLowerCase().includes(needle) ||
+        d.faults.some((f) => f.toLowerCase().includes(needle))
+      );
+      document.getElementById("docList").innerHTML = filtered.map((d) => `
+        <div class="card" style="padding:12px;margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong>${d.doc_id}.pdf</strong> (${d.machine} • ${d.category})<br/>
+              <span class="muted">${d.revision} • ${(d.size_kb / 1024).toFixed(2)} MB • Faults: ${d.faults.join(", ")}</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-secondary" style="min-height:40px;font-size:0.86rem;" onclick="openDoc('${d.doc_id}')">Preview</button>
+              <a class="btn btn-primary" style="min-height:40px;font-size:0.86rem;" href="/media/baseline_docs/${d.doc_id}.pdf" target="_blank" onclick="countPdf('${d.doc_id}')">Open PDF ↗</a>
+              <a class="btn btn-success" style="min-height:40px;font-size:0.86rem;" href="/media/baseline_docs/${d.doc_id}.pdf?download=1" download="${d.doc_id}.pdf" onclick="countPdf('${d.doc_id}')">Download PDF ⬇</a>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.countPdf = function (id) {
+      const d = docs.find((x) => x.doc_id === id);
+      if (!d) return;
+      totalKb += d.size_kb;
+      updateTimerText();
+    };
+
+    window.openDoc = function (id) {
+      const d = docs.find((x) => x.doc_id === id);
+      if (!d) return;
+      totalKb += d.size_kb;
+      updateTimerText();
+      document.getElementById("vTitle").textContent = `${d.doc_id}.pdf — ${d.machine} (${d.revision})`;
+      document.getElementById("vMeta").innerHTML =
+        `Simulated full manual size: ${(d.size_kb / 1024).toFixed(2)} MB • ${d.summary} ` +
+        `<a href="/media/baseline_docs/${d.doc_id}.pdf" target="_blank" style="margin-left:8px;font-weight:700;">Open Real PDF ↗</a> ` +
+        `| <a href="/media/baseline_docs/${d.doc_id}.pdf?download=1" download="${d.doc_id}.pdf" style="font-weight:700;">Download PDF ⬇</a>`;
+      const warn = document.getElementById("vWarn");
+      if (d.revision.includes("OLD")) {
+        warn.textContent = "Note for evaluator: Participant opened an OUTDATED revision (not blocked in baseline shared drive!).";
+        warn.classList.remove("hidden");
+      } else {
+        warn.classList.add("hidden");
+      }
+      const steps = d.steps || [{ step: 1, short: d.summary, details: "Refer to Section 14.3 of full OEM binder." }];
+      document.getElementById("vBody").innerHTML = steps.map((s) =>
+        `<p><strong>Step ${s.step}:</strong> ${s.short}<br/><span class="muted">${s.details || ""}</span></p>`
+      ).join("");
+      const viewer = document.getElementById("docViewer");
+      viewer.classList.remove("hidden");
+      viewer.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    function updateTimerText() {
+      const sec = startTs ? ((Date.now() - startTs) / 1000).toFixed(1) : "0.0";
+      document.getElementById("timerDisplay").textContent =
+        `Timer: ${sec} s • Simulated PDF transfer: ${(totalKb / 1024).toFixed(2)} MB (${totalKb} KB)`;
+    }
+
+    document.getElementById("btnStartTrial").addEventListener("click", () => {
+      startTs = Date.now();
+      totalKb = 0;
+      document.getElementById("btnStopTrial").classList.remove("hidden");
+      if (timerHandle) clearInterval(timerHandle);
+      timerHandle = setInterval(updateTimerText, 100);
+    });
+
+    document.getElementById("btnStopTrial").addEventListener("click", () => {
+      if (timerHandle) clearInterval(timerHandle);
+      updateTimerText();
+      alert(`Baseline trial finished!\n${document.getElementById("timerDisplay").textContent}\nRecord this value in evaluation/usability_template.csv.`);
+    });
+
+    document.getElementById("searchBox").addEventListener("input", (e) => renderDocs(e.target.value));
+    loadDocs();
+  </script>
+</body>
+</html>

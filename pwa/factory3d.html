@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixPoint — 3D Factory Twin &amp; Live Data Flow</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .twin-layout {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .twin-layout { grid-template-columns: 1fr; }
+    }
+    .canvas-wrap {
+      position: relative;
+      background: #0b1220;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #1e293b;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
+    }
+    #scene3d {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: grab;
+      touch-action: none;
+    }
+    #scene3d:active { cursor: grabbing; }
+    .hud-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hud-chip {
+      background: rgba(15, 23, 42, 0.86);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      pointer-events: auto;
+    }
+    .narrator-bar {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-top: 1px solid #334155;
+      font-size: 0.94rem;
+      min-height: 58px;
+    }
+    .narrator-bar strong { color: #93c5fd; }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .phone-frame {
+      background: #0f172a;
+      border: 4px solid #334155;
+      border-radius: 20px;
+      padding: 10px;
+      color: #ffffff;
+    }
+    .phone-notch {
+      width: 72px;
+      height: 6px;
+      background: #475569;
+      border-radius: 999px;
+      margin: 0 auto 8px;
+    }
+    #miniClipCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      background: #020617;
+    }
+    .mini-caption {
+      background: #000000;
+      color: #ffffff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-top: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      min-height: 54px;
+    }
+    .mini-caption .bm {
+      display: block;
+      color: #fde68a;
+      font-size: 0.82rem;
+      margin-top: 3px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-badge">FP</span> FixPoint • 3D Factory Twin &amp; Data Flow</div>
+    <nav class="topnav" aria-label="Primary navigation">
+      <a href="/hub">Home Hub</a>
+      <a href="/3d" class="active">3D Factory Twin</a>
+      <a href="/">Technician App</a>
+      <a href="/simulator">Simulator Control</a>
+      <a href="/baseline">Baseline PDF</a>
+      <a href="/qr-sheet">QR Sheet</a>
+    </nav>
+  </header>
+
+  <main class="container wide">
+    <!-- Quick Action Bar -->
+    <section class="card" style="padding:14px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <strong style="font-size:1.08rem;">Interactive 3D SMT Production Line &amp; Live Data-Flow Visualizer</strong>
+          <div class="muted">Drag to orbit &amp; tilt camera • Scroll to zoom • Watch real MQTT, BLE RSSI, HTTP Media &amp; LWT packets fly live • Record a real .webm video!</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnAutoStory" class="btn btn-primary" type="button">▶ Play 5-Scene Guided Demo</button>
+          <button id="btnRecordVideo" class="btn btn-danger" type="button">⏺ Record 3D Video (.webm)</button>
+        </div>
+      </div>
+
+      <!-- Direct Live Scenario Triggers -->
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn btn-secondary" onclick="triggerScenario('fault1')" type="button">1. Fault E-217 (WS-01)</button>
+        <button class="btn btn-secondary" onclick="triggerScenario('fault2')" type="button">2. Walk WS-02 + E-104</button>
+        <button class="btn btn-secondary" onclick="triggerScenario('ambig')" type="button">3. BLE Ambiguity → QR</button>
+        <button class="btn btn-secondary" onclick="triggerScenario('noise')" type="button">4. High Noise 84 dBA (R4)</button>
+        <button class="btn btn-secondary" onclick="triggerScenario('offline')" type="button">5. Wi-Fi OFF Cache (R3)</button>
+        <button class="btn btn-secondary" onclick="triggerScenario('lwt')" type="button">6. Kill WS-01 LWT (R2)</button>
+        <button class="btn btn-success" onclick="triggerScenario('reset')" type="button">↺ Reset Normal</button>
+      </div>
+    </section>
+
+    <div class="twin-layout">
+      <!-- LEFT: 3D Factory Canvas -->
+      <div>
+        <div class="canvas-wrap">
+          <div class="hud-overlay">
+            <span id="hudStatus" class="hud-chip">● Edge Online • MQTT 1883</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="hud-chip" style="cursor:pointer;" onclick="camYaw -= 0.25" type="button" title="Rotate Left">⟲</button>
+              <button class="hud-chip" style="cursor:pointer;" onclick="camYaw += 0.25" type="button" title="Rotate Right">⟳</button>
+              <button class="hud-chip" style="cursor:pointer;" onclick="camPitch = Math.min(1.45, camPitch + 0.18)" type="button" title="Look More From Above">▲ Up</button>
+              <button class="hud-chip" style="cursor:pointer;" onclick="camPitch = Math.max(0.12, camPitch - 0.18)" type="button" title="Lower Camera">▼ Low</button>
+              <button class="hud-chip" style="cursor:pointer;" onclick="setCamPreset('iso')" type="button">Isometric</button>
+              <button class="hud-chip" style="cursor:pointer;" onclick="setCamPreset('top')" type="button">Top-Down</button>
+              <button class="hud-chip" style="cursor:pointer;" onclick="setCamPreset('front')" type="button">Front</button>
+            </div>
+          </div>
+          <canvas id="scene3d" width="900" height="540" aria-label="Interactive 3D SMT factory model showing workstations, edge server, cloud, technician, and animated data packets"></canvas>
+          <div id="narratorBar" class="narrator-bar" aria-live="polite">
+            <strong>Live 3D Digital Twin Ready:</strong> Click any scenario button above (or <em>Play 5-Scene Guided Demo</em>) to watch MQTT faults, BLE RSSI, HTTP repair clips, and failure fallbacks travel across the 3D factory.
+          </div>
+        </div>
+
+        <div class="legend-row">
+          <span><span class="dot" style="background:#ef4444;"></span>MQTT Fault / LWT (QoS 1)</span>
+          <span><span class="dot" style="background:#38bdf8;"></span>BLE RSSI Beacon Pulse</span>
+          <span><span class="dot" style="background:#22c55e;"></span>HTTP Approved Clip + SHA-256</span>
+          <span><span class="dot" style="background:#f59e0b;"></span>Offline Phone Cache / QR Scan</span>
+          <span><span class="dot" style="background:#a855f7;"></span>Cloud Approval Sync</span>
+        </div>
+      </div>
+
+      <!-- RIGHT: Synchronised Live Phone Video Example & Packet Log -->
+      <div>
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:0.84rem;">
+            <strong id="phoneHdr">Technician Phone • WS-01</strong>
+            <span id="phoneBadge" class="pill green" style="font-size:0.75rem;">Online</span>
+          </div>
+          <canvas id="miniClipCanvas" width="420" height="235" aria-label="Synchronised repair video example"></canvas>
+          <div id="miniCaption" class="mini-caption">
+            Trigger a fault (e.g., E-217) to preview the live repair video &amp; bilingual captions here.
+          </div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button id="btnMiniPlay" class="btn btn-primary" style="min-height:42px;font-size:0.88rem;" type="button">Play Video Example</button>
+            <a href="/" target="_blank" class="btn btn-secondary" style="min-height:42px;font-size:0.88rem;">Open Full PWA ↗</a>
+          </div>
+        </div>
+
+        <section class="card" style="margin-top:12px;padding:12px;">
+          <strong style="font-size:0.95rem;">Live Data Reception Trace</strong>
+          <div id="packetTrace" class="mono" style="max-height:175px;overflow-y:auto;margin-top:6px;font-size:0.8rem;">
+            Waiting for telemetry...
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // =========================================================================
+    // 1. Lightweight Self-Contained 3D Orbit Camera & Perspective Engine
+    // =========================================================================
+    const canvas = document.getElementById("scene3d");
+    const ctx = canvas.getContext("2d");
+
+    // Camera orbits target (0, 1.3, 0.8) from ABOVE (camPitch > 0 looks DOWN onto floor)
+    const CAM_TARGET = { x: 0, y: 1.3, z: 0.8 };
+    window.camYaw = 0.34;
+    window.camPitch = 0.54;
+    window.camDist = 25;
+    let dragging = false, lastX = 0, lastY = 0;
+
+    window.setCamPreset = function (preset) {
+      if (preset === "top") {
+        window.camYaw = 0.0;
+        window.camPitch = 1.36;
+        window.camDist = 27;
+      } else if (preset === "front") {
+        window.camYaw = 0.0;
+        window.camPitch = 0.24;
+        window.camDist = 24;
+      } else {
+        window.camYaw = 0.34;
+        window.camPitch = 0.54;
+        window.camDist = 25;
+      }
+    };
+
+    canvas.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+    });
+    window.addEventListener("pointerup", () => { dragging = false; });
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      window.camYaw -= (e.clientX - lastX) * 0.008;
+      window.camPitch = Math.max(0.10, Math.min(1.48, window.camPitch + (e.clientY - lastY) * 0.007));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      window.camDist = Math.max(13, Math.min(44, window.camDist + e.deltaY * 0.015));
+    }, { passive: false });
+
+    function getCameraPos() {
+      const cy = Math.cos(window.camYaw), sy = Math.sin(window.camYaw);
+      const cp = Math.cos(window.camPitch), sp = Math.sin(window.camPitch);
+      return {
+        x: CAM_TARGET.x + window.camDist * cp * sy,
+        y: CAM_TARGET.y + window.camDist * sp,
+        z: CAM_TARGET.z + window.camDist * cp * cy,
+      };
+    }
+
+    function project(x, y, z) {
+      const px = x - CAM_TARGET.x;
+      const py = y - CAM_TARGET.y;
+      const pz = z - CAM_TARGET.z;
+      const cy = Math.cos(window.camYaw), sy = Math.sin(window.camYaw);
+      const cp = Math.cos(window.camPitch), sp = Math.sin(window.camPitch);
+
+      // Camera right R = (cy, 0, -sy)
+      // Camera up    U = (-sp*sy, cp, -sp*cy)
+      // Camera fwd   F = (-cp*sy, -sp, -cp*cy)
+      const camX = px * cy - pz * sy;
+      const camY = -px * sp * sy + py * cp - pz * sp * cy;
+      const depth = window.camDist - (px * cp * sy + py * sp + pz * cp * cy);
+
+      const fov = 720;
+      const s = fov / Math.max(2, depth);
+      return { x: canvas.width * 0.5 + camX * s, y: canvas.height * 0.54 - camY * s, z: depth, s };
+    }
+
+    function shadeHex(hex, factor) {
+      const c = parseInt(hex.slice(1), 16);
+      const r = Math.min(255, Math.max(0, Math.round(((c >> 16) & 255) * factor)));
+      const g = Math.min(255, Math.max(0, Math.round(((c >> 8) & 255) * factor)));
+      const b = Math.min(255, Math.max(0, Math.round((c & 255) * factor)));
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function collectBoxFaces(faces, cx, cy, cz, w, h, d, colorHex, strokeHex, layer = 0) {
+      const hw = w / 2, hh = h / 2, hd = d / 2;
+      const cam = getCameraPos();
+      const raw = [
+        [cx - hw, cy - hh, cz - hd], [cx + hw, cy - hh, cz - hd],
+        [cx + hw, cy + hh, cz - hd], [cx - hw, cy + hh, cz - hd],
+        [cx - hw, cy - hh, cz + hd], [cx + hw, cy - hh, cz + hd],
+        [cx + hw, cy + hh, cz + hd], [cx - hw, cy + hh, cz + hd],
+      ];
+      const v = raw.map((p) => project(p[0], p[1], p[2]));
+
+      const defs = [
+        { idx: [3, 2, 6, 7], n: [0,  1,  0], c: [cx, cy + hh, cz], shade: 1.18 }, // Top (+Y)
+        { idx: [0, 1, 5, 4], n: [0, -1,  0], c: [cx, cy - hh, cz], shade: 0.55 }, // Bottom (-Y)
+        { idx: [4, 5, 6, 7], n: [0,  0,  1], c: [cx, cy, cz + hd], shade: 0.96 }, // Front (+Z)
+        { idx: [1, 0, 3, 2], n: [0,  0, -1], c: [cx, cy, cz - hd], shade: 0.72 }, // Back (-Z)
+        { idx: [1, 5, 6, 2], n: [ 1, 0,  0], c: [cx + hw, cy, cz], shade: 0.85 }, // Right (+X)
+        { idx: [0, 4, 7, 3], n: [-1, 0,  0], c: [cx - hw, cy, cz], shade: 0.77 }, // Left (-X)
+      ];
+      for (const df of defs) {
+        // Backface culling: skip faces pointing away from camera
+        const vx = cam.x - df.c[0], vy = cam.y - df.c[1], vz = cam.z - df.c[2];
+        if (vx * df.n[0] + vy * df.n[1] + vz * df.n[2] <= 0) continue;
+        const pts = df.idx.map((i) => v[i]);
+        const avgZ = (pts[0].z + pts[1].z + pts[2].z + pts[3].z) / 4;
+        faces.push({ pts, z: avgZ, layer, fill: shadeHex(colorHex, df.shade), stroke: strokeHex || "rgba(15,23,42,0.45)" });
+      }
+    }
+
+    function draw3DRing(cx, y, cz, radius, color, width = 2, dashed = false) {
+      const segs = 28;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      if (dashed) ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const p = project(cx + Math.cos(a) * radius, y, cz + Math.sin(a) * radius);
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 2. Live State, 3D Coordinates & Animated Data Packets
+    // =========================================================================
+    const POS = {
+      "WS-01": { x: -6.5, y: 0, z: -1.5 },
+      "WS-02": { x:  0.0, y: 0, z: -1.5 },
+      "WS-03": { x:  6.5, y: 0, z: -1.5 },
+      "EDGE":  { x: -5.5, y: 0, z:  4.6 },
+      "CLOUD": { x:  6.0, y: 5.4, z: -3.2 },
+    };
+
+    let liveOverview = null;
+    let techPos = { x: -6.5, z: 2.2 };
+    let targetTechX = -6.5;
+    let packets = []; // {from, to, t, speed, color, label}
+    let qrBeamTimer = 0;
+    let noiseWaveLevel = 62;
+    let lastEventTs = 0;
+
+    function spawnPacket(fromPt, toPt, color, label, speed = 0.014) {
+      packets.push({ from: { ...fromPt }, to: { ...toPt }, t: 0, speed, color, label });
+    }
+
+    function addTrace(msg) {
+      const box = document.getElementById("packetTrace");
+      const line = document.createElement("div");
+      line.innerHTML = `<span style="color:#64748b;">[${new Date().toLocaleTimeString()}]</span> ${msg}`;
+      box.prepend(line);
+      while (box.children.length > 25) box.removeChild(box.lastChild);
+    }
+
+    function draw3DLine(a, b, color, width = 2, dashed = false) {
+      const p1 = project(a.x, a.y, a.z);
+      const p2 = project(b.x, b.y, b.z);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      if (dashed) ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawLabel3D(x, y, z, text, bg = "rgba(15,23,42,0.88)", fg = "#ffffff") {
+      const p = project(x, y, z);
+      ctx.font = "bold 12px system-ui, sans-serif";
+      const tw = ctx.measureText(text).width + 14;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(p.x - tw / 2, p.y - 12, tw, 22, 6);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textAlign = "center";
+      ctx.fillText(text, p.x, p.y + 3);
+      ctx.textAlign = "left";
+    }
+
+    // =========================================================================
+    // 3. Render 3D Scene (60 FPS)
+    // =========================================================================
+    let frameT = 0;
+    function renderScene() {
+      frameT += 0.025;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Background subtle dark engineering gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      bgGrad.addColorStop(0, "#0b1325");
+      bgGrad.addColorStop(1, "#13203b");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Smoothly walk technician avatar toward current location_ws
+      const curWs = (liveOverview && liveOverview.state && liveOverview.state.location.ws_id) || "WS-01";
+      targetTechX = POS[curWs] ? POS[curWs].x : -6.5;
+      techPos.x += (targetTechX - techPos.x) * 0.08;
+
+      const edgeOnline = !liveOverview || liveOverview.state.edge_reachable;
+      const qrReq = liveOverview && liveOverview.state.location.qr_required;
+      const noiseHigh = noiseWaveLevel > 80 || (liveOverview && liveOverview.state.environment.caption_mode);
+
+      // 1) Draw Solid 3D Factory Floor Slab + Safety Walkway & Grid
+      const flPts = [
+        project(-10.5, 0, -5.2),
+        project( 10.5, 0, -5.2),
+        project( 10.5, 0,  7.2),
+        project(-10.5, 0,  7.2),
+      ];
+      ctx.beginPath();
+      ctx.moveTo(flPts[0].x, flPts[0].y);
+      ctx.lineTo(flPts[1].x, flPts[1].y);
+      ctx.lineTo(flPts[2].x, flPts[2].y);
+      ctx.lineTo(flPts[3].x, flPts[3].y);
+      ctx.closePath();
+      ctx.fillStyle = "#16243d";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Technician yellow safety walkway stripe on floor (z = 1.4 .. 3.0)
+      const wkPts = [
+        project(-9.2, 0.02, 1.3),
+        project( 9.2, 0.02, 1.3),
+        project( 9.2, 0.02, 3.1),
+        project(-9.2, 0.02, 3.1),
+      ];
+      ctx.beginPath();
+      ctx.moveTo(wkPts[0].x, wkPts[0].y);
+      ctx.lineTo(wkPts[1].x, wkPts[1].y);
+      ctx.lineTo(wkPts[2].x, wkPts[2].y);
+      ctx.lineTo(wkPts[3].x, wkPts[3].y);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(234, 179, 8, 0.10)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.35)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      for (let gx = -10; gx <= 10; gx += 2) {
+        draw3DLine({ x: gx, y: 0.01, z: -5 }, { x: gx, y: 0.01, z: 7 }, "rgba(148,163,184,0.18)", 1);
+      }
+      for (let gz = -5; gz <= 7; gz += 2) {
+        draw3DLine({ x: -10, y: 0.01, z: gz }, { x: 10, y: 0.01, z: gz }, "rgba(148,163,184,0.18)", 1);
+      }
+
+      // 2) Draw Network & Wireless Links
+      const edgeTop = { x: POS.EDGE.x, y: 2.3, z: POS.EDGE.z };
+      const cloudBot = { x: POS.CLOUD.x, y: POS.CLOUD.y - 0.8, z: POS.CLOUD.z };
+      const phonePt = { x: techPos.x + 0.55, y: 2.2, z: techPos.z - 0.35 };
+
+      ["WS-01", "WS-02", "WS-03"].forEach((ws) => {
+        const node = liveOverview && liveOverview.sim_nodes[ws];
+        const alive = !node || node.alive;
+        draw3DLine(
+          { x: POS[ws].x, y: 2.2, z: POS[ws].z },
+          edgeTop,
+          alive ? "rgba(96, 165, 250, 0.45)" : "rgba(245, 158, 11, 0.55)",
+          2,
+          !alive
+        );
+      });
+
+      // Edge <-> Cloud uplink
+      draw3DLine(edgeTop, cloudBot, edgeOnline ? "rgba(168, 85, 247, 0.55)" : "rgba(239, 68, 68, 0.65)", 2, !edgeOnline);
+      // Edge <-> Technician Phone Wi-Fi link
+      draw3DLine(edgeTop, phonePt, edgeOnline ? "rgba(34, 197, 94, 0.65)" : "rgba(239, 68, 68, 0.85)", 2.5, !edgeOnline);
+
+      // BLE RSSI Radio Ripple around Technician (true 3D ring on floor)
+      const rippleR = 1.1 + ((frameT * 1.4) % 2.5);
+      draw3DRing(
+        techPos.x, 0.06, techPos.z, rippleR,
+        qrReq ? "rgba(245, 158, 11, 0.85)" : "rgba(56, 189, 248, 0.65)",
+        2.2, false
+      );
+
+      // Acoustic Noise Waves if > 80 dBA (Rule R4)
+      if (noiseHigh) {
+        const nr = 1.8 + ((frameT * 2.4) % 4.5);
+        draw3DRing(0, 1.5, -1.5, nr, "rgba(251, 191, 36, 0.65)", 2.5, true);
+      }
+
+      // 3) Collect 3D Boxes grouped by entity (clean depth sorting, zero overlap)
+      const groups = [];
+      function addGroup(anchorX, anchorY, anchorZ, buildFn) {
+        const gFaces = [];
+        buildFn(gFaces);
+        const depth = project(anchorX, anchorY, anchorZ).z;
+        groups.push({ depth, faces: gFaces });
+      }
+
+      // Conveyor bridges between workstations (non-overlapping segments)
+      const pcbX = -3.25 + ((frameT * 1.4) % 6.5);
+      addGroup(-3.25, 0.85, -1.5, (f) => {
+        collectBoxFaces(f, -3.25, 0.78, -1.5, 3.2, 0.24, 1.1, "#475569");
+        if (pcbX < 0) collectBoxFaces(f, -4.6 + ((frameT * 1.1) % 2.7), 0.96, -1.5, 0.75, 0.08, 0.65, "#16a34a");
+      });
+      addGroup(3.25, 0.85, -1.5, (f) => {
+        collectBoxFaces(f, 3.25, 0.78, -1.5, 3.2, 0.24, 1.1, "#475569");
+        collectBoxFaces(f, 1.9 + ((frameT * 1.1) % 2.7), 0.96, -1.5, 0.75, 0.08, 0.65, "#16a34a");
+      });
+
+      // 3 SMT Workstations
+      const camPosNow = getCameraPos();
+      const wsMeta = [
+        { id: "WS-01", baseCol: "#334155", topCol: "#1d4ed8", label: "WS-01 • SMT-P1" },
+        { id: "WS-02", baseCol: "#334155", topCol: "#0369a1", label: "WS-02 • SMT-F2" },
+        { id: "WS-03", baseCol: "#334155", topCol: "#0f766e", label: "WS-03 • AOI-R3" },
+      ];
+      wsMeta.forEach((m) => {
+        const pt = POS[m.id];
+        const node = liveOverview && liveOverview.sim_nodes[m.id];
+        const alive = !node || node.alive;
+        const fault = node && node.fault_code;
+        const frontLayer = camPosNow.z > pt.z + 1.2 ? 1 : -1;
+
+        addGroup(pt.x, 1.4, pt.z, (f) => {
+          // Machine main cabinet (layer 0) + upper hood (layer 1)
+          collectBoxFaces(f, pt.x, 1.1, pt.z, 3.3, 2.2, 2.4, m.baseCol, null, 0);
+          collectBoxFaces(f, pt.x, 2.62, pt.z - 0.12, 3.0, 0.84, 2.0, m.topCol, null, 1);
+
+          // ESP32/MQTT Telemetry Sensor Module on front-left corner
+          collectBoxFaces(f, pt.x - 1.25, 1.75, pt.z + 1.38, 0.6, 0.42, 0.34, "#0ea5e9", null, frontLayer);
+          // QR Plaque on front-right corner (white square + dark inner border)
+          collectBoxFaces(f, pt.x + 1.05, 1.75, pt.z + 1.26, 0.72, 0.72, 0.10, "#f8fafc", null, frontLayer);
+          if (frontLayer > 0) {
+            collectBoxFaces(f, pt.x + 1.05, 1.75, pt.z + 1.33, 0.44, 0.44, 0.04, "#0f172a", null, 1.2);
+          }
+
+          // Status Tower Light (Green / Flashing Red / Amber LWT) on top-right
+          let ledCol = "#22c55e";
+          if (!alive) ledCol = "#f59e0b";
+          else if (fault) ledCol = Math.sin(frameT * 7) > 0 ? "#ef4444" : "#7f1d1d";
+          collectBoxFaces(f, pt.x + 1.2, 3.46, pt.z - 0.1, 0.30, 0.84, 0.30, ledCol, null, 2);
+
+          // Machine-specific animated detail visible from above & front
+          if (m.id === "WS-01") {
+            const armX = fault ? pt.x : pt.x + Math.sin(frameT * 3) * 0.75;
+            collectBoxFaces(f, pt.x - 0.15, 3.16, pt.z + 0.25, 2.2, 0.16, 0.22, "#94a3b8", null, 2);
+            collectBoxFaces(f, armX, 3.32, pt.z + 0.25, 0.45, 0.48, 0.45, "#f59e0b", null, 2.2);
+          } else if (m.id === "WS-02") {
+            collectBoxFaces(f, pt.x - 0.75, 0.85, pt.z + 1.52, 0.48, 0.65, 0.62, "#64748b", null, frontLayer);
+            collectBoxFaces(f, pt.x,        0.85, pt.z + 1.52, 0.48, 0.65, 0.62, "#64748b", null, frontLayer);
+            collectBoxFaces(f, pt.x + 0.75, 0.85, pt.z + 1.52, 0.48, 0.65, 0.62, "#64748b", null, frontLayer);
+          } else if (m.id === "WS-03") {
+            collectBoxFaces(f, pt.x - 0.15, 3.22, pt.z, 1.3, 0.36, 1.15, "#22d3ee", null, 2);
+          }
+        });
+      });
+
+      // Floor Edge Server Node (Desk + Laptop)
+      addGroup(POS.EDGE.x, 1.3, POS.EDGE.z, (f) => {
+        collectBoxFaces(f, POS.EDGE.x, 0.9, POS.EDGE.z, 2.4, 1.8, 1.8, edgeOnline ? "#1e3a8a" : "#7f1d1d", null, 0);
+        collectBoxFaces(f, POS.EDGE.x, 1.88, POS.EDGE.z + 0.1, 1.6, 0.14, 1.1, "#94a3b8", null, 1);
+        collectBoxFaces(f, POS.EDGE.x, 2.42, POS.EDGE.z - 0.42, 1.55, 0.95, 0.12, edgeOnline ? "#38bdf8" : "#ef4444", null, 2);
+      });
+
+      // Cloud Server Tier (floating upper right)
+      addGroup(POS.CLOUD.x, POS.CLOUD.y, POS.CLOUD.z, (f) => {
+        collectBoxFaces(f, POS.CLOUD.x, POS.CLOUD.y, POS.CLOUD.z, 2.8, 1.2, 1.6, "#6d28d9", null, 0);
+      });
+
+      // 3D Technician Avatar + Smartphone PWA
+      addGroup(techPos.x, 1.1, techPos.z, (f) => {
+        collectBoxFaces(f, techPos.x, 0.85, techPos.z, 0.72, 1.7, 0.5, "#0284c7", null, 0);
+        collectBoxFaces(f, techPos.x, 1.98, techPos.z, 0.54, 0.54, 0.54, "#fbbf24", null, 1);
+        collectBoxFaces(f, techPos.x + 0.58, 1.48, techPos.z - 0.32, 0.24, 0.44, 0.08, "#22c55e", null, 1);
+      });
+
+      // Depth-sort entity groups back-to-front, and faces inside each group by layer then depth
+      groups.sort((a, b) => b.depth - a.depth);
+      for (const g of groups) {
+        g.faces.sort((a, b) => (a.layer !== b.layer ? a.layer - b.layer : b.z - a.z));
+        for (const f of g.faces) {
+          ctx.beginPath();
+          ctx.moveTo(f.pts[0].x, f.pts[0].y);
+          ctx.lineTo(f.pts[1].x, f.pts[1].y);
+          ctx.lineTo(f.pts[2].x, f.pts[2].y);
+          ctx.lineTo(f.pts[3].x, f.pts[3].y);
+          ctx.closePath();
+          ctx.fillStyle = f.fill;
+          ctx.fill();
+          ctx.strokeStyle = f.stroke;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+
+      // QR Scan Laser Beam animation when confirmed
+      if (qrBeamTimer > 0) {
+        qrBeamTimer -= 0.03;
+        const qrPt = { x: POS[curWs].x + 1.1, y: 1.85, z: POS[curWs].z + 1.24 };
+        draw3DLine(phonePt, qrPt, "#facc15", 3.5, true);
+        drawLabel3D((phonePt.x + qrPt.x) / 2, 2.6, (phonePt.z + qrPt.z) / 2, "QR Scan Confirmed (conf=1.0)", "#854d0e", "#fef9c3");
+      }
+
+      // 4) Animate Flying Data Packets
+      for (let i = packets.length - 1; i >= 0; i--) {
+        const pk = packets[i];
+        pk.t += pk.speed;
+        if (pk.t >= 1) {
+          packets.splice(i, 1);
+          continue;
+        }
+        const x = pk.from.x + (pk.to.x - pk.from.x) * pk.t;
+        const y = pk.from.y + (pk.to.y - pk.from.y) * pk.t + Math.sin(pk.t * Math.PI) * 1.4;
+        const z = pk.from.z + (pk.to.z - pk.from.z) * pk.t;
+        const p = project(x, y, z);
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = pk.color;
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        drawLabel3D(x, y + 0.55, z, pk.label, pk.color, "#ffffff");
+      }
+
+      // 5) Draw 3D Floating Node Labels
+      wsMeta.forEach((m) => {
+        const node = liveOverview && liveOverview.sim_nodes[m.id];
+        const alive = !node || node.alive;
+        const fault = node && node.fault_code;
+        let bg = "rgba(15, 23, 42, 0.88)";
+        let txt = m.label;
+        if (!alive) { bg = "#b45309"; txt = `${m.id} • OFFLINE (LWT)`; }
+        else if (fault) { bg = "#b91c1c"; txt = `${m.id} • FAULT ${fault}`; }
+        drawLabel3D(POS[m.id].x, 4.15, POS[m.id].z, txt, bg);
+      });
+
+      drawLabel3D(POS.EDGE.x, 3.45, POS.EDGE.z, edgeOnline ? "Floor Edge (MQTT + Node-RED)" : "Edge Wi-Fi OFFLINE (C2)", edgeOnline ? "#1d4ed8" : "#b91c1c");
+      drawLabel3D(POS.CLOUD.x, POS.CLOUD.y + 1.15, POS.CLOUD.z, "Cloud Master (Version Approval)", "#6d28d9");
+      drawLabel3D(techPos.x, 2.8, techPos.z, edgeOnline ? `Technician PWA (${curWs})` : `Phone Offline Cache (0 B)`, edgeOnline ? "#0d6832" : "#b45309");
+
+      if (!edgeOnline) {
+        drawLabel3D(0, 5.2, 2.0, "Rule R3 Active: Playing Verified Clip from Phone Service Worker Cache", "#92400e", "#fef3c7");
+      } else if (noiseHigh) {
+        drawLabel3D(0, 5.2, -1.5, "Rule R4 Active (>80 dBA): Auto-Muted • EN+BM Captions + Vibration ON", "#92400e", "#fef3c7");
+      }
+
+      requestAnimationFrame(renderScene);
+    }
+
+    // =========================================================================
+    // 4. Live Polling + Synchronised Repair Video Preview
+    // =========================================================================
+    const miniCanvas = document.getElementById("miniClipCanvas");
+    const mctx = miniCanvas.getContext("2d");
+    let miniClip = null;
+    let miniPlaying = false;
+    let miniTime = 0;
+    let miniLastTs = 0;
+
+    async function syncOverview() {
+      try {
+        const r = await fetch("/api/sim/overview", { cache: "no-store" });
+        const d = await r.json();
+        liveOverview = d;
+        const st = d.state;
+        noiseWaveLevel = st.environment.noise_dba;
+
+        document.getElementById("hudStatus").textContent = st.edge_reachable
+          ? `● Edge Online • MQTT Msgs: ${d.broker.total_messages || 0} • Noise: ${st.environment.noise_dba} dBA`
+          : `▲ Edge Wi-Fi OFF (C2) • Phone Offline Cache Active`;
+
+        document.getElementById("phoneHdr").textContent = `Technician Phone • ${st.location.ws_id}`;
+        const pb = document.getElementById("phoneBadge");
+        if (!st.edge_reachable) { pb.textContent = "Offline Cache"; pb.className = "pill amber"; }
+        else if (st.environment.caption_mode) { pb.textContent = "80+ dBA Captions"; pb.className = "pill amber"; }
+        else { pb.textContent = "Online"; pb.className = "pill green"; }
+
+        // Spawn 3D packets for new real events
+        const evs = d.recent_events || [];
+        if (evs.length > 0 && evs[0].ts > lastEventTs) {
+          lastEventTs = evs[0].ts;
+          const ev = evs[0];
+          const edgePt = { x: POS.EDGE.x, y: 2.3, z: POS.EDGE.z };
+          const phonePt = { x: techPos.x + 0.55, y: 2.0, z: techPos.z - 0.35 };
+
+          if (ev.kind === "fault" && POS[ev.ws]) {
+            spawnPacket({ x: POS[ev.ws].x, y: 2.2, z: POS[ev.ws].z }, edgePt, "#ef4444", `MQTT QoS1: ${ev.fault_code || "CLEAR"}`);
+            setTimeout(() => spawnPacket(edgePt, phonePt, "#22c55e", `HTTP Clip + SHA-256`), 550);
+            addTrace(`<strong style="color:#b91c1c;">MQTT</strong> ${ev.ws} → Edge: fault=${ev.fault_code} (${ev.latency_ms} ms)`);
+          } else if (ev.kind === "sensor_lwt_offline" && POS[ev.ws]) {
+            spawnPacket({ x: POS[ev.ws].x, y: 2.2, z: POS[ev.ws].z }, edgePt, "#f59e0b", `MQTT LWT: OFFLINE`);
+            addTrace(`<strong style="color:#b45309;">LWT</strong> ${ev.ws} socket died → Edge marked stale`);
+          } else if (ev.kind === "r1_qr_confirmed") {
+            qrBeamTimer = 1.6;
+            addTrace(`<strong style="color:#0d6832;">QR</strong> Confirmed ${ev.ws} (confidence=1.0, 120s)`);
+          } else if (ev.kind === "r1_ble_ambiguous") {
+            addTrace(`<strong style="color:#b45309;">BLE R1</strong> Margin ${ev.margin_db} dB (&lt;3 dB) → QR prompted`);
+          } else if (ev.kind === "cloud_version_bump") {
+            spawnPacket({ x: POS.CLOUD.x, y: POS.CLOUD.y, z: POS.CLOUD.z }, edgePt, "#a855f7", `Cloud v${ev.new_v} Approved`);
+            addTrace(`<strong style="color:#6d28d9;">CLOUD</strong> ${ev.clip_id} bumped to v${ev.new_v}`);
+          }
+        }
+
+        // Keep mini video synced to active instruction
+        if (st.instruction && (!miniClip || miniClip.clip_id !== st.instruction.clip_id || miniClip.version !== st.instruction.version)) {
+          miniClip = st.instruction;
+          miniTime = 0;
+          drawMiniClip(0);
+        }
+      } catch (_) {}
+    }
+
+    function drawMiniClip(sec) {
+      const w = miniCanvas.width, h = miniCanvas.height;
+      mctx.clearRect(0, 0, w, h);
+      mctx.fillStyle = "#0f172a";
+      mctx.fillRect(0, 0, w, h);
+      if (!miniClip || !miniClip.steps) return;
+
+      const dur = miniClip.duration_sec || 20;
+      const steps = miniClip.steps;
+      let cur = steps[steps.length - 1];
+      for (const s of steps) {
+        if (sec >= (s.start_sec || 0) && sec < (s.end_sec || dur)) { cur = s; break; }
+      }
+      const muted = liveOverview && liveOverview.state.environment.caption_mode;
+
+      mctx.fillStyle = cur.accent || "#0b46b8";
+      mctx.fillRect(0, 0, w, 36);
+      mctx.fillStyle = "#ffffff";
+      mctx.font = "bold 14px system-ui, sans-serif";
+      mctx.fillText(`${miniClip.fault_code} • v${miniClip.version} (SHA-256 OK)`, 12, 23);
+      mctx.fillText(`STEP ${cur.step}/${steps.length}`, w - 78, 23);
+
+      // Animated schematic icon on left
+      const anim = Math.sin(sec * 5);
+      mctx.fillStyle = "#1e293b";
+      mctx.fillRect(14, 50, 92, 128);
+      mctx.fillStyle = cur.step >= steps.length - 1 ? "#22c55e" : "#38bdf8";
+      mctx.fillRect(46, 68 + anim * 5, 28, 48);
+      mctx.fillStyle = "#f59e0b";
+      mctx.fillRect(54, 116 + anim * 5, 12, 18);
+      mctx.fillStyle = "#e2e8f0";
+      mctx.font = "bold 10px monospace";
+      mctx.fillText(cur.visual_tag || "STEP " + cur.step, 20, 166);
+
+      // Step description on right
+      mctx.fillStyle = "#93c5fd";
+      mctx.font = "bold 12px system-ui, sans-serif";
+      mctx.fillText(miniClip.title, 118, 68);
+      mctx.fillStyle = "#ffffff";
+      mctx.font = "bold 14px system-ui, sans-serif";
+      wrapMini(mctx, cur.short, 118, 94, w - 130, 19);
+
+      // Progress bar
+      mctx.fillStyle = "#334155";
+      mctx.fillRect(14, 194, w - 28, 10);
+      mctx.fillStyle = "#22c55e";
+      mctx.fillRect(14, 194, (w - 28) * Math.min(1, sec / dur), 10);
+      mctx.fillStyle = "#cbd5e1";
+      mctx.font = "bold 11px monospace";
+      mctx.fillText(`${Math.floor(sec)}s/${dur}s • ${muted ? "MUTED (CAPTIONS R4)" : "AUDIO ON"}`, 14, 222);
+
+      document.getElementById("miniCaption").innerHTML =
+        `Step ${cur.step}: ${cur.short}` + (cur.short_bm ? `<span class="bm">[BM] ${cur.short_bm}</span>` : "");
+    }
+
+    function wrapMini(c, txt, x, y, mw, lh) {
+      const words = String(txt).split(" ");
+      let line = "", cy = y;
+      for (const w of words) {
+        const test = line ? line + " " + w : w;
+        if (c.measureText(test).width > mw && line) { c.fillText(line, x, cy); line = w; cy += lh; }
+        else line = test;
+      }
+      if (line) c.fillText(line, x, cy);
+    }
+
+    function tickMini(ts) {
+      if (!miniPlaying || !miniClip) return;
+      if (!miniLastTs) miniLastTs = ts;
+      miniTime += (ts - miniLastTs) / 1000;
+      miniLastTs = ts;
+      const dur = miniClip.duration_sec || 20;
+      if (miniTime >= dur) miniTime = 0;
+      drawMiniClip(miniTime);
+      requestAnimationFrame(tickMini);
+    }
+
+    document.getElementById("btnMiniPlay").addEventListener("click", () => {
+      miniPlaying = !miniPlaying;
+      miniLastTs = 0;
+      document.getElementById("btnMiniPlay").textContent = miniPlaying ? "Pause Video Example" : "Play Video Example";
+      if (miniPlaying) requestAnimationFrame(tickMini);
+    });
+
+    // =========================================================================
+    // 5. Interactive Scenarios + Guided 5-Scene Story + .WebM Video Recorder
+    // =========================================================================
+    async function apiPost(url, body) {
+      await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      await syncOverview();
+    }
+
+    window.triggerScenario = async function (name) {
+      const bar = document.getElementById("narratorBar");
+      if (name === "fault1") {
+        await apiPost("/api/sim/toggle-edge", { online: true });
+        await apiPost("/api/sim/revive", { ws: "WS-01" });
+        await apiPost("/api/sim/walk", { ws: "WS-01" });
+        await apiPost("/api/sim/fault", { ws: "WS-01", fault_code: "E-217" });
+        bar.innerHTML = "<strong>Scene 1 — Normal Fault Delivery:</strong> WS-01 sends MQTT QoS 1 Fault E-217 → Edge selects approved Clip v3 → Phone verifies SHA-256 and plays the repair video.";
+        miniPlaying = true; miniLastTs = 0; document.getElementById("btnMiniPlay").textContent = "Pause Video Example"; requestAnimationFrame(tickMini);
+      } else if (name === "fault2") {
+        await apiPost("/api/sim/toggle-edge", { online: true });
+        await apiPost("/api/sim/walk", { ws: "WS-02" });
+        await apiPost("/api/sim/fault", { ws: "WS-02", fault_code: "E-104" });
+        bar.innerHTML = "<strong>Scene 2 — BLE Hysteresis Walk (Rule R1):</strong> Technician walks to WS-02; 3 smoothed RSSI reports switch context automatically and deliver Clip E-104 v2.";
+      } else if (name === "ambig") {
+        await apiPost("/api/sim/ambiguous", { ws_a: "WS-01", ws_b: "WS-02" });
+        bar.innerHTML = "<strong>Scene 3 — BLE Ambiguity → QR Fallback (Rule R1):</strong> Beacons within &lt;3 dB trigger amber ring; scanning QR label FP-WS01 overrides BLE with confidence 1.0 for 120 s.";
+        setTimeout(() => apiPost("/api/qr-confirm", { qr: "FP-WS01" }), 1800);
+      } else if (name === "noise") {
+        noiseWaveLevel = 84;
+        await apiPost("/api/noise", { noise_dba: 84, manual_override: true });
+        bar.innerHTML = "<strong>Scene 4 — High Floor Noise (Rule R4 &gt;80 dBA):</strong> Acoustic waves radiate on the floor; phone auto-mutes spoken audio, locks EN+BM captions ON, and triggers vibration cues.";
+        drawMiniClip(miniTime);
+      } else if (name === "offline") {
+        await apiPost("/api/sim/toggle-edge", { online: false });
+        bar.innerHTML = "<strong>Scene 5 — Wi-Fi Disconnected Offline Cache (Rule R3):</strong> Edge link breaks red; Phone PWA keeps playing verified cached clip in &lt;3 s with 0 B network traffic and queues logs locally.";
+      } else if (name === "lwt") {
+        await apiPost("/api/sim/toggle-edge", { online: true });
+        await apiPost("/api/sim/fault", { ws: "WS-01", fault_code: "E-217" });
+        await apiPost("/api/sim/kill", { ws: "WS-01" });
+        bar.innerHTML = "<strong>Scene 6 — Sensor Death MQTT Last Will (Rule R2):</strong> WS-01 socket drops abruptly; MQTT broker fires LWT in ~1 s, turning WS-01 amber and prompting manual verification.";
+      } else if (name === "reset") {
+        noiseWaveLevel = 62;
+        await apiPost("/api/sim/toggle-edge", { online: true });
+        await apiPost("/api/sim/revive", { ws: "WS-01" });
+        await apiPost("/api/sim/clear", { ws: "WS-01" });
+        await apiPost("/api/sim/clear", { ws: "WS-02" });
+        await apiPost("/api/sim/clear", { ws: "WS-03" });
+        await apiPost("/api/noise", { noise_dba: 62, manual_override: null });
+        bar.innerHTML = "<strong>Reset Complete:</strong> All 3 workstations online and running normally.";
+      }
+    };
+
+    let storyTimer = null;
+    document.getElementById("btnAutoStory").addEventListener("click", () => {
+      if (storyTimer) { clearInterval(storyTimer); storyTimer = null; document.getElementById("btnAutoStory").textContent = "▶ Play 5-Scene Guided Demo"; return; }
+      const seq = ["fault1", "ambig", "noise", "offline", "lwt", "reset"];
+      let idx = 0;
+      document.getElementById("btnAutoStory").textContent = "■ Stop Guided Demo";
+      window.triggerScenario(seq[idx++]);
+      storyTimer = setInterval(() => {
+        if (idx >= seq.length) { clearInterval(storyTimer); storyTimer = null; document.getElementById("btnAutoStory").textContent = "▶ Play 5-Scene Guided Demo"; return; }
+        window.triggerScenario(seq[idx++]);
+      }, 4500);
+    });
+
+    // Built-in .WebM Video Recorder (for slides or Assignment 2 Demo Video!)
+    let recorder = null, recChunks = [];
+    document.getElementById("btnRecordVideo").addEventListener("click", () => {
+      const btn = document.getElementById("btnRecordVideo");
+      if (recorder && recorder.state === "recording") {
+        recorder.stop();
+        btn.textContent = "⏺ Record 3D Video (.webm)";
+        return;
+      }
+      if (!canvas.captureStream || !window.MediaRecorder) {
+        alert("Your browser does not support canvas MediaRecorder. Try Chrome or Edge.");
+        return;
+      }
+      recChunks = [];
+      const stream = canvas.captureStream(30);
+      recorder = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm" });
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) recChunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(recChunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "fixpoint_3d_factory_demo.webm";
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+      recorder.start();
+      btn.textContent = "■ Stop & Download .webm";
+    });
+
+    // Boot
+    syncOverview();
+    setInterval(syncOverview, 1500);
+    requestAnimationFrame(renderScene);
+  })();
+  </script>
+</body>
+</html>

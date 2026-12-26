@@ -1,0 +1,58 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 1849 >>
+stream
+0.08 0.16 0.34 rg
+0 760 612 82 re f
+1 1 1 rg
+BT /F2 16 Tf 42 806 Td (SOP-AOI-02.pdf - AOI-R3 \(Optical Inspection\)) Tj ET
+BT /F1 10 Tf 42 782 Td (PLANT-NAS Shared Drive Baseline Manual | Revision: Rev 1 \(Approved Dec 2026\) | Faults: E-304, E-305, E-308) Tj ET
+0 0 0 rg
+BT /F2 12 Tf 42 730 Td (1. Scope and Summary) Tj ET
+BT /F1 10 Tf 42 712 Td (Current AOI-R3 Conveyor & Optical Sensor Reset Manual.) Tj ET
+BT /F2 12 Tf 42 688 Td (2. Standard Maintenance Procedure) Tj ET
+BT /F2 10.5 Tf 42 668 Td (Step 1: Verify PCB exit zone is clear and conveyor temperature is safe.) Tj ET
+BT /F1 9.5 Tf 54 653 Td ([BM] Pastikan zon keluar PCB kosong dan suhu konveyor selamat.) Tj ET
+BT /F1 9.5 Tf 54 640 Td (Wear heat-resistant ESD gloves if exit hood exceeds 50 °C.) Tj ET
+BT /F2 10.5 Tf 42 619 Td (Step 2: Wipe flux residue from exit photo-sensor lens S-09.) Tj ET
+BT /F1 9.5 Tf 54 604 Td ([BM] Lap sisa fluks pada kanta penderia optik S-09.) Tj ET
+BT /F1 9.5 Tf 54 591 Td (Sensor part: Omron EE-SX670. Use dry microfiber optical wipe-never abrasive cloth.) Tj ET
+BT /F2 10.5 Tf 42 570 Td (Step 3: Hold AOI-R3 sensor calibration button for 3 seconds until blue flash.) Tj ET
+BT /F1 9.5 Tf 54 555 Td ([BM] Tekan butang kalibrasi AOI-R3 selama 3 saat sehingga lampu biru berkelip.) Tj ET
+BT /F1 9.5 Tf 54 542 Td (Confirm baseline reflectance indicator reads 92%-100% on controller.) Tj ET
+BT /F2 10.5 Tf 42 521 Td (Step 4: Pass dummy verification board, confirm clear trigger, and tap Done.) Tj ET
+BT /F1 9.5 Tf 54 506 Td ([BM] Lalukan papan ujian, sahkan pengesanan lancar, dan tekan Selesai.) Tj ET
+BT /F1 9.5 Tf 54 493 Td (Fault E-305 must stay cleared for 10 consecutive seconds before full speed resume.) Tj ET
+0.4 0.45 0.52 rg
+BT /F1 8.5 Tf 42 42 Td (MITM 5423 Pervasive Media Computing - FixPoint Credible Simpler Baseline PDF Artefact | UTeM) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2296
+%%EOF

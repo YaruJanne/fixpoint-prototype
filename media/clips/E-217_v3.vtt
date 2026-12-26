@@ -1,0 +1,26 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.000
+Step 1: Verify machine is in SAFE PAUSE and interlock door is latched.
+[BM] Pastikan mesin dalam mod SAFE PAUSE dan pintu keselamatan berkunci.
+
+2
+00:00:05.000 --> 00:00:10.000
+Step 2: Release Head #2 pickup nozzle collar counter-clockwise.
+[BM] Longgarkan kolar muncung Head #2 mengikut arah lawan jam.
+
+3
+00:00:10.000 --> 00:00:15.000
+Step 3: Inspect rubber vacuum tip and clear blocked solder debris with IPA swab.
+[BM] Periksa hujung vakum getah dan bersihkan sisa dengan swab IPA.
+
+4
+00:00:15.000 --> 00:00:20.000
+Step 4: Reseat nozzle until audible click and run Vacuum Self-Test.
+[BM] Pasang semula muncung sehingga berbunyi klik dan jalankan Ujian Vakum.
+
+5
+00:00:20.000 --> 00:00:25.000
+Step 5: Close interlock cover, press RESET on WS-01, and log completion.
+[BM] Tutup pintu keselamatan, tekan RESET di WS-01, dan rekod selesai.

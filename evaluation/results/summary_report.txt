@@ -1,0 +1,25 @@
+FIXPOINT ASSIGNMENT 2 — AUTOMATED BENCHMARK SUMMARY
+============================================================
+Trials per condition: 40 (Requirement: >= 30)
+
+1. EFFICIENCY (Latency & Data Transmitted per Task):
+  - C1_Normal     : median=348.92 ms | p95=371.05 ms | mean_bytes=6276 B (6.13 KB)
+  - C2_Offline    : median=0.00 ms | p95=0.00 ms | mean_bytes=0 B (0.00 KB)
+  - C3_Noise80dBA : median=351.54 ms | p95=371.81 ms | mean_bytes=6295 B (6.15 KB)
+  - Baseline PDF  : ~4,620 KB (4.51 MB) per manual download (no offline version check)
+
+2. FAILURE BEHAVIOUR TESTS:
+  - Superseded cache flagged (R3) : 50/50 (100.0%)
+  - MQTT LWT sensor-death tests   : 10/10 detected | median=1000.96 ms | p95=1001.34 ms (Target <= 15,000 ms)
+  - SHA-256 tamper blocked (R5)   : 10/10 (100.0%)
+
+3. HELD-OUT EFFECTIVENESS & CONFUSION MATRIX (60 unseen sessions):
+  - Raw BLE/R1 4-class accuracy   : 60/60 (100.0%)
+  - Effective accuracy w/ QR      : 60/60 (100.0%)
+
+  Confusion Matrix (Rows = True, Cols = Predicted):
+  True\Pred         WS-01      WS-02      WS-03  QR_PROMPT
+  WS-01                15          0          0          0
+  WS-02                 0         15          0          0
+  WS-03                 0          0         15          0
+  QR_PROMPT             0          0          0         15

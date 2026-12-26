@@ -1,0 +1,24 @@
+============================================================
+  HOW TO CONNECT MQTTX WEB (ONE-TIME SETUP ON A NEW LAPTOP)
+============================================================
+
+1. Open: https://mqttx.app/web-client
+2. Click "+ New Connection" and fill in ONLY these fields:
+
+   Name     : fixpoint
+   Host     : wss://   broker.emqx.io
+   Port     : 8084
+   Path     : /mqtt
+   Username : (leave empty)
+   Password : (leave empty)
+   SSL/TLS  : OFF (leave off; wss:// already uses TLS)
+
+3. Click the green "Connect" button (top right).
+4. Click "+ New Subscription":
+   Topic    : fixpoint/line1/#
+   QoS      : 1
+   Click "Confirm".
+
+Done! You will now see live MQTT messages from Wokwi (WS-01)
+and FixPoint (WS-02, WS-03, BLE) in real time.
+(MQTTX saves this in your browser so you only do it once.)

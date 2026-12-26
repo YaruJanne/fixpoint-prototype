@@ -1,0 +1,231 @@
+{
+  "master_version": 3,
+  "generated_at": "2026-12-22 20:26:00",
+  "clips": {
+    "CLIP-E217": {
+      "clip_id": "CLIP-E217",
+      "fault_code": "E-217",
+      "machine_model": "SMT-P1",
+      "title": "Nozzle Pickup Vacuum Error Recovery",
+      "version": 3,
+      "superseded_versions": [
+        1,
+        2
+      ],
+      "approver": "Ir. Ahmad Faizal (Process Engineering)",
+      "approved_at": "2026-12-10 09:30:00",
+      "duration_sec": 25,
+      "media_url": "/media/clips/E-217_v3.fpclip.json",
+      "media_type": "application/fixpoint-clip+json",
+      "vtt_url": "/media/clips/E-217_v3.vtt",
+      "sha256": "da08e3de8ec54cf8eab40a37913277ced77a80c8b7359c086e48701b9c45a487",
+      "size_bytes": 2396,
+      "steps": [
+        {
+          "step": 1,
+          "start_sec": 0,
+          "end_sec": 5,
+          "short": "Verify machine is in SAFE PAUSE and interlock door is latched.",
+          "short_bm": "Pastikan mesin dalam mod SAFE PAUSE dan pintu keselamatan berkunci.",
+          "details": "Confirm green SAFE LED on SMT-P1 front bezel. Pressure gauge must read 0.0 MPa before opening head cover.",
+          "visual_tag": "SAFETY LOCK",
+          "accent": "#0B5ED7"
+        },
+        {
+          "step": 2,
+          "start_sec": 5,
+          "end_sec": 10,
+          "short": "Release Head #2 pickup nozzle collar counter-clockwise.",
+          "short_bm": "Longgarkan kolar muncung Head #2 mengikut arah lawan jam.",
+          "details": "Part ID: NZ-402B Ceramic Tip. Grip only the knurled ring\u2014never touch the ceramic vacuum orifice with bare fingers.",
+          "visual_tag": "REMOVE NOZZLE",
+          "accent": "#0B5ED7"
+        },
+        {
+          "step": 3,
+          "start_sec": 10,
+          "end_sec": 15,
+          "short": "Inspect rubber vacuum tip and clear blocked solder debris with IPA swab.",
+          "short_bm": "Periksa hujung vakum getah dan bersihkan sisa dengan swab IPA.",
+          "details": "Use 99% Isopropyl Alcohol lint-free swab. Replace nozzle immediately if tip cracks exceed 0.2 mm.",
+          "visual_tag": "CLEAN & INSPECT",
+          "accent": "#0B5ED7"
+        },
+        {
+          "step": 4,
+          "start_sec": 15,
+          "end_sec": 20,
+          "short": "Reseat nozzle until audible click and run Vacuum Self-Test.",
+          "short_bm": "Pasang semula muncung sehingga berbunyi klik dan jalankan Ujian Vakum.",
+          "details": "Target vacuum check: -78 kPa to -85 kPa. Torque limit: hand-tight (0.4 N\u00b7m max).",
+          "visual_tag": "VACUUM TEST",
+          "accent": "#137333"
+        },
+        {
+          "step": 5,
+          "start_sec": 20,
+          "end_sec": 25,
+          "short": "Close interlock cover, press RESET on WS-01, and log completion.",
+          "short_bm": "Tutup pintu keselamatan, tekan RESET di WS-01, dan rekod selesai.",
+          "details": "Verify fault code E-217 clears and first 3 test placements pass AOI alignment.",
+          "visual_tag": "RESET & VERIFY",
+          "accent": "#137333"
+        }
+      ]
+    },
+    "CLIP-E104": {
+      "clip_id": "CLIP-E104",
+      "fault_code": "E-104",
+      "machine_model": "SMT-F2",
+      "title": "Component Tape Feeder Jam Clearance",
+      "version": 2,
+      "superseded_versions": [
+        1
+      ],
+      "approver": "Ir. Ahmad Faizal (Process Engineering)",
+      "approved_at": "2026-12-12 14:15:00",
+      "duration_sec": 20,
+      "media_url": "/media/clips/E-104_v2.fpclip.json",
+      "media_type": "application/fixpoint-clip+json",
+      "vtt_url": "/media/clips/E-104_v2.vtt",
+      "sha256": "a73c2a30c5218583cf025bfe3b5368547d52b32ea58102f6562f457c206d8c3e",
+      "size_bytes": 1886,
+      "steps": [
+        {
+          "step": 1,
+          "start_sec": 0,
+          "end_sec": 5,
+          "short": "Unlatch Feeder Bay #4 lever and slide cassette clear of rail.",
+          "short_bm": "Buka tuil Bay #4 dan tarik kaset keluar dari rel.",
+          "details": "Feeder Model: CL-8mm Electric. Check yellow bay LED is solid before pulling cassette.",
+          "visual_tag": "UNLOCK BAY",
+          "accent": "#0B5ED7"
+        },
+        {
+          "step": 2,
+          "start_sec": 5,
+          "end_sec": 10,
+          "short": "Lift cover-tape tension arm and remove twisted 8 mm carrier tape.",
+          "short_bm": "Angkat lengan ketegangan pita dan keluarkan pita pembawa 8 mm yang tersekat.",
+          "details": "Trim damaged sprocket holes cleanly with ESD-safe scissors. Discard loose 0402 resistors in ESD bin.",
+          "visual_tag": "CLEAR JAM",
+          "accent": "#0B5ED7"
+        },
+        {
+          "step": 3,
+          "start_sec": 10,
+          "end_sec": 15,
+          "short": "Align sprocket pins, snap tape shutter closed, and feed 2 pitches.",
+          "short_bm": "Selaraskan pin gegancu, tutup penutup pita, dan maju 2 langkah.",
+          "details": "Ensure cover tape peels smoothly at 165\u00b0 angle without slack.",
+          "visual_tag": "RE-INDEX TAPE",
+          "accent": "#137333"
+        },
+        {
+          "step": 4,
+          "start_sec": 15,
+          "end_sec": 20,
+          "short": "Lock cassette back in Bay #4, clear E-104, and resume line.",
+          "short_bm": "Kunci semula kaset di Bay #4, padam E-104, dan sambung operasi.",
+          "details": "Confirm Bay #4 status turns green and feeder pitch counter synchronises.",
+          "visual_tag": "RESUME BAY",
+          "accent": "#137333"
+        }
+      ]
+    },
+    "CLIP-E305": {
+      "clip_id": "CLIP-E305",
+      "fault_code": "E-305",
+      "machine_model": "AOI-R3",
+      "title": "Reflow Conveyor Optical Sensor Reset",
+      "version": 1,
+      "superseded_versions": [],
+      "approver": "Pn. Liyana Roslan (QA Lead)",
+      "approved_at": "2026-12-14 11:00:00",
+      "duration_sec": 20,
+      "media_url": "/media/clips/E-305_v1.fpclip.json",
+      "media_type": "application/fixpoint-clip+json",
+      "vtt_url": "/media/clips/E-305_v1.vtt",
+      "sha256": "4954e1a726d05093b8774154a57b05c7294c4169b830fb5dba92caadc4d65b65",
+      "size_bytes": 1874,
+      "steps": [
+        {
+          "step": 1,
+          "start_sec": 0,
+          "end_sec": 5,
+          "short": "Verify PCB exit zone is clear and conveyor temperature is safe.",
+          "short_bm": "Pastikan zon keluar PCB kosong dan suhu konveyor selamat.",
+          "details": "Wear heat-resistant ESD gloves if exit hood exceeds 50 \u00b0C.",
+          "visual_tag": "CHECK EXIT ZONE",
+          "accent": "#0B5ED7"
+        },
+        {
+          "step": 2,
+          "start_sec": 5,
+          "end_sec": 10,
+          "short": "Wipe flux residue from exit photo-sensor lens S-09.",
+          "short_bm": "Lap sisa fluks pada kanta penderia optik S-09.",
+          "details": "Sensor part: Omron EE-SX670. Use dry microfiber optical wipe\u2014never abrasive cloth.",
+          "visual_tag": "CLEAN SENSOR S-09",
+          "accent": "#0B5ED7"
+        },
+        {
+          "step": 3,
+          "start_sec": 10,
+          "end_sec": 15,
+          "short": "Hold AOI-R3 sensor calibration button for 3 seconds until blue flash.",
+          "short_bm": "Tekan butang kalibrasi AOI-R3 selama 3 saat sehingga lampu biru berkelip.",
+          "details": "Confirm baseline reflectance indicator reads 92%\u2013100% on controller.",
+          "visual_tag": "CALIBRATE S-09",
+          "accent": "#137333"
+        },
+        {
+          "step": 4,
+          "start_sec": 15,
+          "end_sec": 20,
+          "short": "Pass dummy verification board, confirm clear trigger, and tap Done.",
+          "short_bm": "Lalukan papan ujian, sahkan pengesanan lancar, dan tekan Selesai.",
+          "details": "Fault E-305 must stay cleared for 10 consecutive seconds before full speed resume.",
+          "visual_tag": "VERIFY BOARD",
+          "accent": "#137333"
+        }
+      ]
+    }
+  },
+  "generic_fallback": {
+    "clip_id": "GENERIC-SAFE",
+    "fault_code": "UNMAPPED",
+    "machine_model": "ALL-SMT",
+    "title": "Generic Safe Stop & Supervisor Escalation",
+    "version": 1,
+    "superseded_versions": [],
+    "approver": "Plant Safety Committee",
+    "approved_at": "2026-12-01 08:00:00",
+    "duration_sec": 15,
+    "media_url": null,
+    "media_type": "steps-only",
+    "vtt_url": null,
+    "sha256": "",
+    "size_bytes": 0,
+    "steps": [
+      {
+        "step": 1,
+        "short": "Do not bypass machine safety interlocks.",
+        "short_bm": "Jangan pintas kunci keselamatan mesin.",
+        "details": "Keep station in SAFE PAUSE."
+      },
+      {
+        "step": 2,
+        "short": "Record exact fault code displayed on machine HMI.",
+        "short_bm": "Catat kod kerosakan tepat pada skrin HMI.",
+        "details": "Take note of station ID and error message."
+      },
+      {
+        "step": 3,
+        "short": "Tap 'Call Supervisor' to obtain approved procedure.",
+        "short_bm": "Tekan 'Panggil Penyelia' untuk prosedur diluluskan.",
+        "details": "Supervisor extension: Ext. 4401."
+      }
+    ]
+  }
+}

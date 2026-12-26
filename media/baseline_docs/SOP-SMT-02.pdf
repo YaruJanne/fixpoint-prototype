@@ -1,0 +1,64 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 2385 >>
+stream
+0.08 0.16 0.34 rg
+0 760 612 82 re f
+1 1 1 rg
+BT /F2 16 Tf 42 806 Td (SOP-SMT-02.pdf - SMT-P1 \(Pick-and-Place\)) Tj ET
+BT /F1 10 Tf 42 782 Td (PLANT-NAS Shared Drive Baseline Manual | Revision: Rev 3 \(Approved Dec 2026\) | Faults: E-210, E-214, E-217, E-220) Tj ET
+0 0 0 rg
+BT /F2 12 Tf 42 730 Td (1. Scope and Summary) Tj ET
+BT /F1 10 Tf 42 712 Td (Current SMT-P1 Nozzle & Vacuum Maintenance Manual.) Tj ET
+BT /F2 12 Tf 42 688 Td (2. Standard Maintenance Procedure) Tj ET
+BT /F2 10.5 Tf 42 668 Td (Step 1: Verify machine is in SAFE PAUSE and interlock door is latched.) Tj ET
+BT /F1 9.5 Tf 54 653 Td ([BM] Pastikan mesin dalam mod SAFE PAUSE dan pintu keselamatan berkunci.) Tj ET
+BT /F1 9.5 Tf 54 640 Td (Confirm green SAFE LED on SMT-P1 front bezel. Pressure gauge must read 0.0 MPa) Tj ET
+BT /F1 9.5 Tf 54 627 Td (before opening head cover.) Tj ET
+BT /F2 10.5 Tf 42 606 Td (Step 2: Release Head #2 pickup nozzle collar counter-clockwise.) Tj ET
+BT /F1 9.5 Tf 54 591 Td ([BM] Longgarkan kolar muncung Head #2 mengikut arah lawan jam.) Tj ET
+BT /F1 9.5 Tf 54 578 Td (Part ID: NZ-402B Ceramic Tip. Grip only the knurled ring-never touch the ceramic) Tj ET
+BT /F1 9.5 Tf 54 565 Td (vacuum orifice with bare fingers.) Tj ET
+BT /F2 10.5 Tf 42 544 Td (Step 3: Inspect rubber vacuum tip and clear blocked solder debris with IPA swab.) Tj ET
+BT /F1 9.5 Tf 54 529 Td ([BM] Periksa hujung vakum getah dan bersihkan sisa dengan swab IPA.) Tj ET
+BT /F1 9.5 Tf 54 516 Td (Use 99% Isopropyl Alcohol lint-free swab. Replace nozzle immediately if tip cracks) Tj ET
+BT /F1 9.5 Tf 54 503 Td (exceed 0.2 mm.) Tj ET
+BT /F2 10.5 Tf 42 482 Td (Step 4: Reseat nozzle until audible click and run Vacuum Self-Test.) Tj ET
+BT /F1 9.5 Tf 54 467 Td ([BM] Pasang semula muncung sehingga berbunyi klik dan jalankan Ujian Vakum.) Tj ET
+BT /F1 9.5 Tf 54 454 Td (Target vacuum check: -78 kPa to -85 kPa. Torque limit: hand-tight \(0.4 N·m max\).) Tj ET
+BT /F2 10.5 Tf 42 433 Td (Step 5: Close interlock cover, press RESET on WS-01, and log completion.) Tj ET
+BT /F1 9.5 Tf 54 418 Td ([BM] Tutup pintu keselamatan, tekan RESET di WS-01, dan rekod selesai.) Tj ET
+BT /F1 9.5 Tf 54 405 Td (Verify fault code E-217 clears and first 3 test placements pass AOI alignment.) Tj ET
+0.4 0.45 0.52 rg
+BT /F1 8.5 Tf 42 42 Td (MITM 5423 Pervasive Media Computing - FixPoint Credible Simpler Baseline PDF Artefact | UTeM) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2832
+%%EOF

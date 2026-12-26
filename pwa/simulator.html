@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixPoint — Factory &amp; Cloud Simulator Control</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-badge">FP</span> FixPoint • Factory &amp; Cloud Simulator</div>
+    <nav class="topnav">
+      <a href="/hub">Home Hub</a>
+      <a href="/3d">3D Factory Twin</a>
+      <a href="/">Technician App</a>
+      <a href="/simulator" class="active">Simulator Control</a>
+      <a href="/baseline">Baseline PDF</a>
+      <a href="/qr-sheet">QR Sheet</a>
+    </nav>
+  </header>
+
+  <main class="container wide">
+    <div id="lanBanner" class="share-bar">Loading access links...</div>
+
+    <!-- Beginner-Friendly Plain-English Guide -->
+    <section class="card" style="background:#f0f7ff;border:2px solid #93c5fd;">
+      <details open>
+        <summary style="cursor:pointer;font-size:1.08rem;font-weight:800;color:#1e3a8a;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span>👋 New here? Simple Step-by-Step Guide (No Tech Skills Needed)</span>
+          <span class="pill blue" style="font-size:0.78rem;">Click to Hide / Show</span>
+        </summary>
+
+        <div style="margin-top:12px;font-size:0.95rem;line-height:1.55;color:#1e293b;">
+          <p style="margin:0 0 10px;">
+            <strong>What is this page?</strong> Think of this screen as the <strong>Factory Control Room</strong> (3 machines).
+            The <strong>Technician App</strong> (blue button above) is the <strong>Worker's Phone</strong>. Open both side-by-side (or open Technician App on your phone).
+          </p>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0 12px;">
+            <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;">
+              <strong style="color:#b91c1c;">Step 1: Break a Machine</strong>
+              <div style="font-size:0.88rem;margin-top:4px;">Click red <strong>Fault E-217</strong> under WS-01. The machine card turns red (jammed!).</div>
+            </div>
+            <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;">
+              <strong style="color:#1d4ed8;">Step 2: Walk Worker Over</strong>
+              <div style="font-size:0.88rem;margin-top:4px;">Click the <strong>WS-01 card</strong> (or blue <strong>Walk → WS-01</strong>). The blue badge shows the worker is standing there.</div>
+            </div>
+            <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;">
+              <strong style="color:#0f766e;">Step 3: Fix on Phone</strong>
+              <div style="font-size:0.88rem;margin-top:4px;">Open <strong>Technician App</strong> → tap <strong>Confirm &amp; Show Fix</strong> → watch clip &amp; follow steps → tap <strong>Done — Log Repair</strong>.</div>
+            </div>
+            <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;">
+              <strong style="color:#15803d;">Step 4: Reset Machine</strong>
+              <div style="font-size:0.88rem;margin-top:4px;">Come back here and click green <strong>Clear</strong> on WS-01. (For safety, a phone never resets a real machine remotely — the worker presses Reset on the machine.)</div>
+            </div>
+          </div>
+
+          <details style="margin-bottom:10px;">
+            <summary style="cursor:pointer;font-weight:700;color:#1e3a8a;">❓ What do the other test buttons do? (Plain English)</summary>
+            <ul style="margin:6px 0 0;padding-left:20px;font-size:0.9rem;">
+              <li><strong>Trigger BLE Ambiguity:</strong> Pretend the worker is standing between two machines so the phone isn't sure which one → Phone asks to scan a <strong>QR code</strong>.</li>
+              <li><strong>Simulate Edge Wi-Fi OFF:</strong> Pretend the factory Wi-Fi broke → Phone still works using its <strong>saved offline copy</strong>!</li>
+              <li><strong>Kill WS-01 Socket (LWT):</strong> Pretend the machine's sensor died/unplugged → Machine turns orange and warns the worker to double-check manually.</li>
+              <li><strong>Inject SHA-256 Tamper:</strong> Pretend a repair video was corrupted/hacked → Phone detects it, <strong>blocks the video</strong>, and shows safe text steps instead.</li>
+              <li><strong>Cloud: Bump E-217 Version:</strong> Pretend headquarters released a newer repair guide (v4) so old offline copies show an update warning.</li>
+            </ul>
+          </details>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-success" style="min-height:42px;font-size:0.9rem;" onclick="resetAllNormal()" type="button">↺ Got Lost? Reset Everything to Normal</button>
+            <a href="/3d" class="btn btn-secondary" style="min-height:42px;font-size:0.9rem;">🎬 Prefer a Visual Demo? Open 3D Factory</a>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Live Visual 3-Station SMT Factory Floor Map -->
+    <section class="card">
+      <h2 style="margin:0 0 10px;font-size:1.1rem;">Live SMT Production Line Floor Map (Click a machine to walk technician there)</h2>
+      <div id="simFloorMap" class="floor-map" style="margin-bottom:0;"></div>
+    </section>
+
+    <div class="grid-2">
+      <!-- Workstation Fault Triggers (Real MQTT QoS 1) -->
+      <section class="card">
+        <h2 style="margin-top:0;">1. Simulated Workstations (Real MQTT QoS 1 + LWT)</h2>
+        <p class="muted">Publishes real MQTT JSON packets over port 1883 to the Edge Context Engine.</p>
+
+        <div style="margin-bottom:10px;">
+          <strong>WS-01 (SMT-P1 Pick-and-Place)</strong> <span id="stWS01" class="pill green">Online</span>
+          <div class="btn-row">
+            <button class="btn btn-danger" onclick="post('/api/sim/fault',{ws:'WS-01',fault_code:'E-217'})">Fault E-217</button>
+            <button class="btn btn-secondary" onclick="post('/api/sim/fault',{ws:'WS-01',fault_code:'E-999'})">Unmapped E-999</button>
+            <button class="btn btn-success" onclick="post('/api/sim/clear',{ws:'WS-01'})">Clear</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" onclick="post('/api/sim/kill',{ws:'WS-01'})">Kill WS-01 Socket (Trigger LWT!)</button>
+            <button class="btn btn-secondary" onclick="post('/api/sim/revive',{ws:'WS-01'})">Revive WS-01</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <strong>WS-02 (SMT-F2 Feeder)</strong> <span id="stWS02" class="pill green">Online</span>
+          <div class="btn-row">
+            <button class="btn btn-danger" onclick="post('/api/sim/fault',{ws:'WS-02',fault_code:'E-104'})">Fault E-104</button>
+            <button class="btn btn-success" onclick="post('/api/sim/clear',{ws:'WS-02'})">Clear</button>
+          </div>
+        </div>
+
+        <div>
+          <strong>WS-03 (AOI-R3 Optical)</strong> <span id="stWS03" class="pill green">Online</span>
+          <div class="btn-row">
+            <button class="btn btn-danger" onclick="post('/api/sim/fault',{ws:'WS-03',fault_code:'E-305'})">Fault E-305</button>
+            <button class="btn btn-success" onclick="post('/api/sim/clear',{ws:'WS-03'})">Clear</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLE Proximity, Failure Injection & Simulated Cloud -->
+      <section class="card">
+        <h2 style="margin-top:0;">2. BLE Proximity (R1), Failures (R3/R5) &amp; Cloud</h2>
+
+        <strong>Walk Technician (3× Smoothed BLE RSSI Reports):</strong>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="post('/api/sim/walk',{ws:'WS-01'})">Walk → WS-01</button>
+          <button class="btn btn-primary" onclick="post('/api/sim/walk',{ws:'WS-02'})">Walk → WS-02</button>
+          <button class="btn btn-primary" onclick="post('/api/sim/walk',{ws:'WS-03'})">Walk → WS-03</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="post('/api/sim/ambiguous',{ws_a:'WS-01',ws_b:'WS-02'})">Trigger BLE Ambiguity (&lt;3 dB → Force QR)</button>
+        </div>
+
+        <hr style="margin:14px 0;border:0;border-top:1px solid #cbd5e1;" />
+
+        <strong>Failure &amp; Cloud Version Injectors:</strong>
+        <div class="btn-row">
+          <button id="btnEdgeToggle" class="btn btn-danger" onclick="toggleEdge()">Simulate Edge Wi-Fi OFF (C2)</button>
+          <button id="btnTamper" class="btn btn-secondary" onclick="toggleTamper()">Inject SHA-256 Tamper (R5)</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="post('/api/sim/bump-version',{clip_id:'CLIP-E217'})">Cloud: Bump E-217 Version (Supersede Old)</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Live Broker, Telemetry & Context Store -->
+    <div class="grid-2">
+      <section class="card">
+        <h2 style="margin-top:0;">3. Live MQTT Broker &amp; Efficiency Telemetry</h2>
+        <div id="telemetryBox" class="mono">Loading...</div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin-top:0;">4. Recent Context Engine Events</h2>
+        <div id="eventFeed" class="mono" style="max-height:220px;overflow-y:auto;"></div>
+      </section>
+    </div>
+
+    <!-- Audit Log Table -->
+    <section class="card">
+      <h2 style="margin-top:0;">5. Edge Audit Log (SQLite — Version Traceability)</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Tag ID</th><th>Station</th><th>Fault</th><th>Clip</th><th>Version</th><th>Duration (s)</th><th>Offline?</th><th>Noise Mode?</th><th>Bytes</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody">
+            <tr><td colspan="10" class="muted">No repairs logged yet. Complete a repair in Technician App.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let edgeOnline = true;
+    let tamperActive = false;
+
+    async function post(url, body) {
+      await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      refresh();
+    }
+
+    async function toggleEdge() {
+      edgeOnline = !edgeOnline;
+      await post("/api/sim/toggle-edge", { online: edgeOnline });
+    }
+
+    async function toggleTamper() {
+      tamperActive = !tamperActive;
+      await post("/api/sim/tamper", { clip_id: tamperActive ? "CLIP-E217" : null });
+    }
+
+    async function resetAllNormal() {
+      await fetch("/api/sim/toggle-edge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ online: true }) });
+      await fetch("/api/sim/tamper", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clip_id: null }) });
+      await fetch("/api/sim/revive", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ws: "WS-01" }) });
+      await fetch("/api/sim/clear", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ws: "WS-01" }) });
+      await fetch("/api/sim/clear", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ws: "WS-02" }) });
+      await fetch("/api/sim/clear", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ws: "WS-03" }) });
+      await fetch("/api/sim/walk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ws: "WS-01" }) });
+      await fetch("/api/noise", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ noise_dba: 62, manual_override: null }) });
+      refresh();
+    }
+
+    async function refresh() {
+      try {
+        const r = await fetch("/api/sim/overview", { cache: "no-store" });
+        const d = await r.json();
+        const st = d.state;
+        edgeOnline = st.edge_reachable;
+        tamperActive = Boolean(d.sim_tamper_clip_id);
+
+        document.getElementById("lanBanner").innerHTML =
+          `<div style="flex:1 1 260px;"><strong>Share With Phones / Teammates:</strong> <span class="mono">${window.location.origin}/hub</span><div class="muted" style="font-size:0.84rem;">LAN Wi-Fi URL: <a href="${d.lan_url}/hub" target="_blank">${d.lan_url}/hub</a></div></div>
+           <a href="/" target="_blank" class="btn btn-primary">Open Technician PWA</a>`;
+
+        const stations = [
+          { id: "WS-01", model: "SMT-P1", name: "Pick-and-Place 1", qr: "FP-WS01" },
+          { id: "WS-02", model: "SMT-F2", name: "Feeder & Printer 2", qr: "FP-WS02" },
+          { id: "WS-03", model: "AOI-R3", name: "Reflow & AOI 3", qr: "FP-WS03" }
+        ];
+        document.getElementById("simFloorMap").innerHTML = stations.map((s) => {
+          const n = d.sim_nodes[s.id] || {};
+          const here = st.location && st.location.ws_id === s.id;
+          let cls = "status-ok", led = "led-green", label = "Running Normally";
+          if (!n.alive) { cls = "status-offline"; led = "led-amber"; label = "SENSOR OFFLINE (LWT)"; }
+          else if (n.fault_code) { cls = "status-fault"; led = "led-red"; label = "FAULT: " + n.fault_code; }
+          return `
+            <div class="machine-tile ${cls} ${here ? "tech-here" : ""}" style="cursor:pointer;" onclick="post('/api/sim/walk',{ws:'${s.id}'})">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${s.id} • ${s.model}</strong>
+                <span class="mono muted">${s.qr}</span>
+              </div>
+              <div class="muted" style="margin-bottom:6px;">${s.name}</div>
+              <div style="font-weight:700;"><span class="machine-led ${led}"></span>${label}</div>
+              ${here ? `<div class="tech-badge">👤 Technician Here (${st.location.source})</div>` : `<div class="muted" style="font-size:0.8rem;margin-top:8px;">Click tile to walk here (R1)</div>`}
+            </div>
+          `;
+        }).join("");
+
+        document.getElementById("btnEdgeToggle").textContent = edgeOnline
+          ? "Simulate Edge Wi-Fi OFF (C2)"
+          : "Restore Edge Wi-Fi ON";
+        document.getElementById("btnEdgeToggle").className = edgeOnline ? "btn btn-danger" : "btn btn-success";
+
+        document.getElementById("btnTamper").textContent = tamperActive
+          ? "Clear SHA-256 Tamper (R5 Active!)"
+          : "Inject SHA-256 Tamper (R5)";
+        document.getElementById("btnTamper").className = tamperActive ? "btn btn-danger" : "btn btn-secondary";
+
+        ["WS-01", "WS-02", "WS-03"].forEach((ws) => {
+          const el = document.getElementById("st" + ws.replace("-", ""));
+          const n = d.sim_nodes[ws] || {};
+          if (!n.alive) { el.textContent = "KILLED (LWT)"; el.className = "pill red"; }
+          else if (n.fault_code) { el.textContent = "FAULT: " + n.fault_code; el.className = "pill amber"; }
+          else { el.textContent = "Online"; el.className = "pill green"; }
+        });
+
+        const b = d.broker || {};
+        document.getElementById("telemetryBox").innerHTML = `
+          <div><strong>Connected MQTT Clients:</strong> ${(b.connected_clients || []).join(", ")}</div>
+          <div><strong>MQTT Messages:</strong> ${b.total_messages || 0} &nbsp;|&nbsp; <strong>MQTT RX/TX:</strong> ${b.total_rx_bytes || 0} B / ${b.total_tx_bytes || 0} B</div>
+          <div><strong>HTTP TX Total:</strong> ${((d.http_tx_bytes || 0) / 1024).toFixed(1)} KB &nbsp;|&nbsp; <strong>Auth Failures / ACL Denials:</strong> ${b.auth_failures || 0} / ${b.acl_denials || 0}</div>
+          <div><strong>Current Decision:</strong> ${st.location.ws_id} (${st.location.source}, conf=${st.location.confidence}, margin=${st.location.ble_margin_db} dB) → Fault ${st.machine.fault_code || "None"} → Clip ${st.instruction ? st.instruction.clip_id + " v" + st.instruction.version : "None"}</div>
+          <div><strong>Ambient Noise (R4):</strong> ${st.environment.noise_dba} dBA (Captions=${st.environment.caption_mode}) &nbsp;|&nbsp; <strong>Integrity Alerts:</strong> ${(d.integrity_logs || []).length}</div>
+        `;
+
+        document.getElementById("eventFeed").innerHTML = (d.recent_events || [])
+          .map((e) => `<div>[${new Date(e.ts * 1000).toLocaleTimeString()}] <strong>${e.kind}</strong> ${JSON.stringify(e)}</div>`)
+          .join("");
+
+        const logs = d.audit_logs || [];
+        document.getElementById("auditBody").innerHTML = logs.length === 0
+          ? `<tr><td colspan="10" class="muted">No repairs logged yet.</td></tr>`
+          : logs.map((l) => `<tr>
+              <td>${l.id}</td><td>${l.tag_id}</td><td>${l.ws_id}</td><td>${l.fault_code}</td>
+              <td>${l.clip_id}</td><td>v${l.version}</td><td>${l.duration_sec}</td>
+              <td>${l.offline ? "YES" : "No"}</td><td>${l.noise_mode ? "YES" : "No"}</td><td>${l.bytes_transferred} B</td>
+            </tr>`).join("");
+      } catch (_) {}
+    }
+
+    refresh();
+    setInterval(refresh, 2000);
+  </script>
+</body>
+</html>

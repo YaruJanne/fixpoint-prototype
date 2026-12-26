@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixPoint — Technician PWA</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-badge">FP</span> FixPoint • Technician PWA</div>
+    <nav class="topnav" aria-label="Primary navigation">
+      <a href="/hub">Home Hub</a>
+      <a href="/3d">3D Factory Twin</a>
+      <a href="/" class="active">Technician App</a>
+      <a href="/simulator">Simulator Control</a>
+      <a href="/baseline">Baseline PDF</a>
+      <a href="/qr-sheet">QR Sheet</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Persistent ARIA-Live Status Banners (WCAG 4.1.3) -->
+    <div id="offlineBanner" class="banner offline hidden" role="status" aria-live="polite"></div>
+    <div id="supersededBanner" class="banner danger hidden" role="alert" aria-live="assertive">
+      <div id="supersededMsg"></div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:700;">
+        <input type="checkbox" id="supAckCheck" style="width:22px;height:22px;" />
+        Supervisor acknowledged outdated/superseded cache copy
+      </label>
+    </div>
+    <div id="integrityBanner" class="banner danger hidden" role="alert" aria-live="assertive"></div>
+    <div id="staleBanner" class="banner offline hidden" role="alert" aria-live="assertive"></div>
+
+    <!-- Persistent Context Strip (WCAG 3.3.7 — Zero Redundant Entry) -->
+    <section class="context-strip" aria-label="Active workstation and fault context">
+      <div>
+        <strong id="ctxStation">WS-01 • SMT-P1</strong>
+        <div class="muted" id="ctxFault">Fault: Waiting for active fault...</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <span id="pillConn" class="pill green">Edge Online</span>
+        <span id="pillVer" class="pill blue">No Clip</span>
+        <span id="pillNoise" class="pill">62 dBA • Audio</span>
+      </div>
+    </section>
+
+    <!-- Live Ambient Noise Sensor Bar (Rule R4 — Local Web Audio API, Zero Recording) -->
+    <section class="noise-panel" aria-label="Ambient noise sensor">
+      <button id="btnMicToggle" class="btn btn-secondary" type="button" style="flex:0 0 auto;">Enable Live Mic (dBA)</button>
+      <label for="noiseSlider" class="muted" style="font-weight:700;">Test dBA: <span id="noiseReadout">62</span></label>
+      <input id="noiseSlider" type="range" min="50" max="95" value="62" aria-label="Simulated ambient noise dBA" />
+      <button id="btnCaptionOverride" class="btn btn-secondary" type="button" style="flex:0 0 auto;">Captions: Auto</button>
+    </section>
+
+    <!-- 4-Screen Storyboard Navigation -->
+    <div class="screen-nav" role="tablist" aria-label="Repair workflow steps">
+      <button class="screen-tab active" data-screen="1" role="tab">1. Confirm</button>
+      <button class="screen-tab" data-screen="2" role="tab">2. Clip</button>
+      <button class="screen-tab" data-screen="3" role="tab">3. Steps</button>
+      <button class="screen-tab" data-screen="4" role="tab">4. Log</button>
+    </div>
+
+    <!-- SCREEN 1: Confirm Workstation & Active Fault -->
+    <section id="screen1" class="card" aria-label="Screen 1 Confirm location">
+      <h1 style="margin-top:0;font-size:1.3rem;">1. Confirm Workstation &amp; Fault</h1>
+      <p id="s1Headline" style="font-size:1.1rem;font-weight:700;margin:6px 0;"></p>
+      <p id="s1Meta" class="muted"></p>
+
+      <div id="activeFaultList" style="margin:10px 0;"></div>
+
+      <div class="btn-row">
+        <button id="btnConfirmShowFix" class="btn btn-primary" type="button">Yes, Show Fix</button>
+        <button id="btnOpenQr" class="btn btn-secondary" type="button">Scan QR Instead</button>
+      </div>
+
+      <!-- QR Camera Scanner & Manual Fallback -->
+      <div id="qrPanel" class="card hidden" style="margin-top:12px;background:#f8fafc;">
+        <h2 style="margin-top:0;font-size:1.05rem;">Workstation QR Confirmation (R1 Override — 120 s)</h2>
+        <video id="qrVideo" playsinline muted class="hidden" style="width:100%;max-height:240px;border-radius:8px;background:#000;"></video>
+        <p id="qrCamMsg" class="muted"></p>
+        <div class="btn-row">
+          <button id="btnStartCam" class="btn btn-primary" type="button">Start Camera Scanner</button>
+          <button id="btnStopCam" class="btn btn-secondary hidden" type="button">Stop Camera</button>
+        </div>
+        <div style="margin-top:12px;">
+          <label for="qrManualInput" class="muted" style="font-weight:700;">Or quick-confirm / type QR label:</label>
+          <div class="btn-row" style="margin-top:6px;">
+            <button class="btn btn-secondary quick-qr" data-qr="FP-WS01" type="button">FP-WS01</button>
+            <button class="btn btn-secondary quick-qr" data-qr="FP-WS02" type="button">FP-WS02</button>
+            <button class="btn btn-secondary quick-qr" data-qr="FP-WS03" type="button">FP-WS03</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <input id="qrManualInput" type="text" placeholder="e.g. FP-WS01" />
+            <button id="btnSubmitQr" class="btn btn-primary" type="button">Confirm</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: Approved Clip Player (Never Autoplays With Sound — WCAG 2.2.2) -->
+    <section id="screen2" class="card hidden" aria-label="Screen 2 Watch approved clip">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <h1 id="s2Title" style="margin:0;font-size:1.2rem;">2. Approved Repair Clip</h1>
+        <span id="s2HashPill" class="pill green">SHA-256 Verified</span>
+      </div>
+      <p id="s2Approver" class="muted" style="margin-top:0;"></p>
+
+      <div class="player-stage">
+        <video id="nativeVideo" controls class="hidden" preload="metadata"></video>
+        <canvas id="clipCanvas" width="760" height="428" style="cursor:pointer;" aria-label="Animated maintenance procedure player"></canvas>
+        <div id="captionBar" class="caption-bar" aria-live="polite">
+          Press Play to watch the approved repair sequence.
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnPlayPause" class="btn btn-primary" type="button">▶ Play Clip</button>
+        <button id="btnReplay" class="btn btn-secondary" type="button">↺ Replay</button>
+        <button id="btnVoiceToggle" class="btn btn-secondary" type="button">🔊 Voice: ON</button>
+        <button id="btnToSteps" class="btn btn-success" type="button">Go to Step Cards →</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnLangToggle" class="btn btn-secondary" type="button">Captions: EN + BM</button>
+        <button id="btnCallSup2" class="btn btn-danger hidden" type="button">Call Supervisor (Ext. 4401)</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: Progressive-Disclosure Step Cards -->
+    <section id="screen3" class="card hidden" aria-label="Screen 3 Follow step cards">
+      <div class="step-number" id="s3Counter">Step 1 of 5</div>
+      <div class="step-text" id="s3Text">Loading step...</div>
+      <div class="muted" id="s3TextBm"></div>
+
+      <button id="btnToggleDetails" class="btn btn-secondary" type="button" style="margin-top:10px;">Show Details (Torque / Part ID)</button>
+      <div id="s3Details" class="step-details hidden"></div>
+
+      <div class="btn-row">
+        <button id="btnPrevStep" class="btn btn-secondary" type="button">Back</button>
+        <button id="btnNextStep" class="btn btn-primary" type="button">Next Step</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: Log & Close (Offline Queue Enabled) -->
+    <section id="screen4" class="card hidden" aria-label="Screen 4 Log and close">
+      <h1 style="margin-top:0;font-size:1.3rem;">4. Repair Complete &amp; Audit Log</h1>
+      <p id="s4Summary" style="font-weight:700;"></p>
+      <p id="s4Metrics" class="muted"></p>
+
+      <div class="btn-row">
+        <button id="btnLogDone" class="btn btn-success" type="button">1. Done — Log Repair Version</button>
+        <button id="btnResetMachine" class="btn btn-primary" type="button">2. Confirm Machine Reset (Clear Fault)</button>
+        <button id="btnCallSup4" class="btn btn-secondary" type="button">Call Supervisor (Ext. 4401)</button>
+      </div>
+      <p class="muted" style="font-size:0.84rem;margin-top:6px;">
+        Step 1 logs version traceability to the Edge SQLite DB. Step 2 simulates pressing the physical Reset switch on the workstation after clearing the jam (so the station returns to green Running Normally).
+      </p>
+
+      <div id="logResult" class="banner success hidden" style="margin-top:12px;" role="status" aria-live="polite"></div>
+      <div id="queuedLogsInfo" class="muted" style="margin-top:10px;"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

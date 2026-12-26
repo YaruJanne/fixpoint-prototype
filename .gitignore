@@ -1,0 +1,16 @@
+.env
+esp32_reference/secrets.h
+__pycache__/
+*.pyc
+*.pyo
+edge/fixpoint_audit.db
+evaluation/results/*_personal*
+evaluation/usability_participants.csv
+media/FixPoint_Usability_Data_Sheet.xlsx
+*.xlsx
+CONTEXT.md
+dist/
+build/
+*.exe
+*.log
+.DS_Store

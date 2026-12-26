@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixPoint — Printable Workstation QR Labels</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .qr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .qr-card { background: #fff; border: 2px solid #111; border-radius: 12px; padding: 18px; text-align: center; }
+    .qr-card img, .qr-card svg { width: 200px; height: 200px; image-rendering: pixelated; }
+    @media print { .topbar, .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-badge">FP</span> FixPoint • Printable QR Labels</div>
+    <nav class="topnav">
+      <a href="/hub">Home Hub</a>
+      <a href="/3d">3D Factory Twin</a>
+      <a href="/">Technician App</a>
+      <a href="/simulator">Simulator Control</a>
+      <a href="/baseline">Baseline PDF</a>
+      <a href="/qr-sheet" class="active">QR Sheet</a>
+    </nav>
+  </header>
+
+  <main class="container wide">
+    <div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <strong>Print or display these 3 workstation QR codes on your desk mock-up</strong>
+        <div class="muted">Generated offline as standard scannable Version 1-L QR codes (ISO/IEC 18004).</div>
+      </div>
+      <button class="btn btn-primary" onclick="window.print()">Print QR Sheet</button>
+    </div>
+
+    <div class="qr-grid">
+      <div class="qr-card">
+        <h2 style="margin:0 0 6px;">WS-01 • SMT-P1</h2>
+        <div class="muted" style="margin-bottom:10px;">Pick-and-Place Station 1</div>
+        <img src="/media/clips/qr_FP-WS01.svg" alt="QR Code FP-WS01" />
+        <div class="mono" style="margin-top:8px;font-weight:700;font-size:1.1rem;">FP-WS01</div>
+      </div>
+      <div class="qr-card">
+        <h2 style="margin:0 0 6px;">WS-02 • SMT-F2</h2>
+        <div class="muted" style="margin-bottom:10px;">Feeder &amp; Printer Station 2</div>
+        <img src="/media/clips/qr_FP-WS02.svg" alt="QR Code FP-WS02" />
+        <div class="mono" style="margin-top:8px;font-weight:700;font-size:1.1rem;">FP-WS02</div>
+      </div>
+      <div class="qr-card">
+        <h2 style="margin:0 0 6px;">WS-03 • AOI-R3</h2>
+        <div class="muted" style="margin-bottom:10px;">Reflow &amp; AOI Station 3</div>
+        <img src="/media/clips/qr_FP-WS03.svg" alt="QR Code FP-WS03" />
+        <div class="mono" style="margin-top:8px;font-weight:700;font-size:1.1rem;">FP-WS03</div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

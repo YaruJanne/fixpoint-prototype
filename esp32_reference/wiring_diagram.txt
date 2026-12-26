@@ -1,0 +1,26 @@
+FixPoint Workstation WS-01 Reference Wiring Diagram (ESP32 DevKit V1)
+======================================================================
+Note: Per lecturer guidance (documented in Appendix C of Assignment 2),
+WS-01 is simulated in software by simulator/workstation_sim.py while
+retaining real smartphone sensors (camera QR + microphone Web Audio dBA).
+This wiring diagram documents the exact virtual/optional ESP32 hardware pinout.
+
+                +---------------------------+
+                |      ESP32 DevKit V1      |
+                |                           |
+  [BTN E-217] --+-- GPIO 12         GND ----+---- Common GND Rail
+  [BTN E-104] --+-- GPIO 14                 |
+  [BTN CLEAR] --+-- GPIO 27                 |
+                |                           |
+  [RED LED]   --[220 ohm]-- GPIO 26         |
+  [GREEN LED] --[220 ohm]-- GPIO 25         |
+                |                           |
+                |  USB 5V <--- Laptop USB   |
+                +---------------------------+
+
+Pin Summary:
+  - GPIO 12 (INPUT_PULLUP) -> Tactile Pushbutton 1 -> GND  (Trigger Fault E-217)
+  - GPIO 14 (INPUT_PULLUP) -> Tactile Pushbutton 2 -> GND  (Trigger Fault E-104)
+  - GPIO 27 (INPUT_PULLUP) -> Tactile Pushbutton 3 -> GND  (Clear Active Fault)
+  - GPIO 26 (OUTPUT)       -> 220 Ohm -> Red LED Anode -> GND   (Active Fault)
+  - GPIO 25 (OUTPUT)       -> 220 Ohm -> Green LED Anode -> GND (MQTT Connected)

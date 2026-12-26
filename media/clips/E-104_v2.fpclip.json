@@ -1,0 +1,51 @@
+{
+  "format": "fixpoint-animated-clip-v1",
+  "clip_id": "CLIP-E104",
+  "fault_code": "E-104",
+  "machine_model": "SMT-F2",
+  "title": "Component Tape Feeder Jam Clearance",
+  "version": 2,
+  "duration_sec": 20,
+  "steps": [
+    {
+      "step": 1,
+      "start_sec": 0,
+      "end_sec": 5,
+      "short": "Unlatch Feeder Bay #4 lever and slide cassette clear of rail.",
+      "short_bm": "Buka tuil Bay #4 dan tarik kaset keluar dari rel.",
+      "details": "Feeder Model: CL-8mm Electric. Check yellow bay LED is solid before pulling cassette.",
+      "visual_tag": "UNLOCK BAY",
+      "accent": "#0B5ED7"
+    },
+    {
+      "step": 2,
+      "start_sec": 5,
+      "end_sec": 10,
+      "short": "Lift cover-tape tension arm and remove twisted 8 mm carrier tape.",
+      "short_bm": "Angkat lengan ketegangan pita dan keluarkan pita pembawa 8 mm yang tersekat.",
+      "details": "Trim damaged sprocket holes cleanly with ESD-safe scissors. Discard loose 0402 resistors in ESD bin.",
+      "visual_tag": "CLEAR JAM",
+      "accent": "#0B5ED7"
+    },
+    {
+      "step": 3,
+      "start_sec": 10,
+      "end_sec": 15,
+      "short": "Align sprocket pins, snap tape shutter closed, and feed 2 pitches.",
+      "short_bm": "Selaraskan pin gegancu, tutup penutup pita, dan maju 2 langkah.",
+      "details": "Ensure cover tape peels smoothly at 165\u00b0 angle without slack.",
+      "visual_tag": "RE-INDEX TAPE",
+      "accent": "#137333"
+    },
+    {
+      "step": 4,
+      "start_sec": 15,
+      "end_sec": 20,
+      "short": "Lock cassette back in Bay #4, clear E-104, and resume line.",
+      "short_bm": "Kunci semula kaset di Bay #4, padam E-104, dan sambung operasi.",
+      "details": "Confirm Bay #4 status turns green and feeder pitch counter synchronises.",
+      "visual_tag": "RESUME BAY",
+      "accent": "#137333"
+    }
+  ]
+}

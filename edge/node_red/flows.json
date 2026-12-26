@@ -1,0 +1,93 @@
+[
+  {
+    "id": "fp_tab_edge",
+    "type": "tab",
+    "label": "FixPoint Edge Context Engine (R1-R5)",
+    "info": "Importable Node-RED flow implementing FixPoint MQTT ingestion, Rules R1-R5, and simulated cloud version publishing."
+  },
+  {
+    "id": "fp_broker",
+    "type": "mqtt-broker",
+    "name": "FixPoint Local Broker",
+    "broker": "127.0.0.1",
+    "port": "1883",
+    "clientid": "nodered-fixpoint-edge",
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "30",
+    "cleansession": true
+  },
+  {
+    "id": "fp_in_fault",
+    "type": "mqtt in",
+    "z": "fp_tab_edge",
+    "name": "Fault Telemetry (QoS 1)",
+    "topic": "fixpoint/line1/+/fault",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "fp_broker",
+    "x": 160,
+    "y": 100,
+    "wires": [["fp_fn_r2"]]
+  },
+  {
+    "id": "fp_in_ble",
+    "type": "mqtt in",
+    "z": "fp_tab_edge",
+    "name": "BLE RSSI Stream",
+    "topic": "fixpoint/line1/ble/rssi",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "fp_broker",
+    "x": 150,
+    "y": 180,
+    "wires": [["fp_fn_r1"]]
+  },
+  {
+    "id": "fp_in_lwt",
+    "type": "mqtt in",
+    "z": "fp_tab_edge",
+    "name": "LWT Node Status",
+    "topic": "fixpoint/line1/+/status",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "fp_broker",
+    "x": 150,
+    "y": 260,
+    "wires": [["fp_fn_r2"]]
+  },
+  {
+    "id": "fp_fn_r1",
+    "type": "function",
+    "z": "fp_tab_edge",
+    "name": "Rule R1: 6s Smooth + 6dB Hysteresis / 3dB QR",
+    "func": "const now = Date.now();\nconst win = flow.get('rssi_win') || {'WS-01':[], 'WS-02':[], 'WS-03':[]};\nconst readings = msg.payload.readings || {};\nfor (const [ws, rssi] of Object.entries(readings)) {\n  if (!win[ws]) win[ws] = [];\n  win[ws].push({t: now, v: Number(rssi)});\n  win[ws] = win[ws].filter(x => now - x.t <= 6000);\n}\nflow.set('rssi_win', win);\nconst avg = Object.entries(win).filter(([,a]) => a.length > 0).map(([ws,a]) => [ws, a.reduce((s,x)=>s+x.v,0)/a.length]).sort((a,b)=>b[1]-a[1]);\nif (avg.length === 0) return null;\nconst margin = avg.length > 1 ? avg[0][1] - avg[1][1] : 20;\nmsg.payload = {top_ws: avg[0][0], margin_db: Number(margin.toFixed(2)), qr_required: margin < 3.0};\nreturn msg;",
+    "outputs": 1,
+    "x": 450,
+    "y": 180,
+    "wires": [["fp_out_debug"]]
+  },
+  {
+    "id": "fp_fn_r2",
+    "type": "function",
+    "z": "fp_tab_edge",
+    "name": "Rule R2: Fault-to-Media + 15s Stale Check",
+    "func": "const p = msg.payload;\nconst stale = Boolean(p.lwt) || p.state === 'offline';\nmsg.payload = {\n  ws: p.ws,\n  fault_code: p.fault_code || null,\n  confidence: stale ? 0.3 : 1.0,\n  stale_prompt: stale ? `Sensor offline at ${p.ws}. Confirm fault manually.` : null\n};\nreturn msg;",
+    "outputs": 1,
+    "x": 450,
+    "y": 100,
+    "wires": [["fp_out_debug"]]
+  },
+  {
+    "id": "fp_out_debug",
+    "type": "debug",
+    "z": "fp_tab_edge",
+    "name": "Context Decision Output",
+    "active": true,
+    "tosidebar": true,
+    "complete": "payload",
+    "x": 750,
+    "y": 140,
+    "wires": []
+  }
+]

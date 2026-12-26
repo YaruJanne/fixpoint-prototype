@@ -1,0 +1,4 @@
+participant_id,condition,baseline_time_sec,fixpoint_time_sec,baseline_sus,fixpoint_sus,baseline_errors,fixpoint_errors,baseline_correct_version,fixpoint_correct_version,notes
+P01_SAMPLE,C1_Normal,38.4,11.2,57.5,82.5,1,0,1,1,Illustrative schema example only - replace with real participant trials
+P02_SAMPLE,C2_Offline,46.1,9.8,50.0,80.0,2,0,0,1,Illustrative schema example only - replace with real participant trials
+P03_SAMPLE,C3_Noise80dBA,41.7,12.5,55.0,85.0,1,0,1,1,Illustrative schema example only - replace with real participant trials

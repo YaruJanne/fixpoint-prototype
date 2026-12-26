@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixPoint — Visual Access &amp; Demo Hub</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-badge">FP</span> FixPoint • MITM 5423 Prototype</div>
+    <nav class="topnav" aria-label="Primary navigation">
+      <a href="/hub" class="active">Home Hub</a>
+      <a href="/3d">3D Factory Twin</a>
+      <a href="/">Technician App</a>
+      <a href="/simulator">Simulator Control</a>
+      <a href="/baseline">Baseline PDF</a>
+      <a href="/qr-sheet">QR Sheet</a>
+    </nav>
+  </header>
+
+  <main class="container wide">
+    <section class="hero">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h1>FixPoint — Context-Aware Offline Maintenance Prototype</h1>
+          <p>Choose your role below to test the SMT production floor simulator, the offline-first Technician PWA, the Baseline PDF comparison, or printable workstation QR labels.</p>
+        </div>
+        <span id="hubStatusPill" class="pill green" style="font-size:0.95rem;padding:8px 14px;">Checking Live Edge...</span>
+      </div>
+    </section>
+
+    <!-- Easy Sharing Bar for Teammates & Usability Participants -->
+    <section class="share-bar" aria-label="Share access link">
+      <div style="flex:1 1 280px;">
+        <strong>Easy Phone / Teammate Access Link:</strong>
+        <div id="shareUrlText" class="mono" style="margin-top:3px;word-break:break-all;"></div>
+        <div class="muted" id="lanHint" style="font-size:0.84rem;"></div>
+      </div>
+      <button id="btnCopyShare" class="btn btn-primary" type="button">Copy Share Link</button>
+    </section>
+
+    <!-- 5 Visual Launch Cards -->
+    <section class="hub-grid" aria-label="FixPoint modules">
+      <article class="hub-card" style="border-color:#0b46b8;background:#f8fbff;">
+        <div>
+          <div class="hub-icon">🧊</div>
+          <h2>3D Factory Twin &amp; Data Flow</h2>
+          <p>Interactive 3D SMT assembly line showing all 3 workstations, Edge server, Cloud, Technician avatar, animated MQTT/BLE/HTTP packets, synchronized video preview, and .webm video recording.</p>
+        </div>
+        <a href="/3d" class="btn btn-primary btn-block">Open 3D Factory Twin</a>
+      </article>
+
+      <article class="hub-card">
+        <div>
+          <div class="hub-icon">📱</div>
+          <h2>1. Technician App (PWA)</h2>
+          <p>Mobile-first WCAG 2.2 AA assistant with live QR camera scan, Web Audio noise adaptation (R4), SHA-256 clip verification (R5), animated repair steps, and offline cache (R3).</p>
+        </div>
+        <a href="/" class="btn btn-primary btn-block">Open Technician App</a>
+      </article>
+
+      <article class="hub-card">
+        <div>
+          <div class="hub-icon">🎛️</div>
+          <h2>2. Factory &amp; Cloud Simulator</h2>
+          <p>Visual 3-station SMT floor map. Trigger real MQTT faults, walk BLE proximity, kill WS-01 to fire MQTT Last Will, toggle Wi-Fi offline, tamper SHA-256, and view SQLite audit logs.</p>
+        </div>
+        <a href="/simulator" class="btn btn-primary btn-block">Open Simulator Control</a>
+      </article>
+
+      <article class="hub-card">
+        <div>
+          <div class="hub-icon">📄</div>
+          <h2>3. Baseline PDF Study</h2>
+          <p>Credible simpler baseline mirroring manual shared-drive PDF searching across 10 manuals, with a built-in millisecond trial timer and download-size counter for evaluation.</p>
+        </div>
+        <a href="/baseline" class="btn btn-secondary btn-block">Open Baseline PDF</a>
+      </article>
+
+      <article class="hub-card">
+        <div>
+          <div class="hub-icon">🏷️</div>
+          <h2>4. Workstation QR Sheet</h2>
+          <p>Standard ISO/IEC 18004 scannable QR labels (<code>FP-WS01</code>, <code>FP-WS02</code>, <code>FP-WS03</code>) ready to print on A4 paper or show on a second screen during live demos.</p>
+        </div>
+        <a href="/qr-sheet" class="btn btn-secondary btn-block">Open Printable QRs</a>
+      </article>
+    </section>
+
+    <!-- Live Visual SMT Floor Snapshot -->
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:1.15rem;">Live SMT Production Line Status (3 Workstations)</h2>
+        <a href="/simulator" class="muted">Control machines in Simulator →</a>
+      </div>
+      <div id="hubFloorMap" class="floor-map"></div>
+    </section>
+
+    <!-- 60-Second Guided Demo Checklist -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:1.15rem;">Quick 60-Second Walkthrough for Testers</h2>
+      <ol style="margin:6px 0 0;padding-left:20px;">
+        <li><strong>Open Simulator + Technician App side by side</strong> (or open Technician App on your phone using the Share Link above).</li>
+        <li><strong>Trigger Fault E-217 on WS-01</strong> in Simulator → Technician App updates live via MQTT + SSE → tap <em>Yes, Show Fix</em> → press <em>Play Clip</em>.</li>
+        <li><strong>Test Noise Adaptation (Rule R4):</strong> Slide <em>Test dBA</em> above 80 (or click <em>Enable Live Mic</em>) for 5 seconds → audio mutes and large EN+BM captions lock ON.</li>
+        <li><strong>Test Offline &amp; Failures (Rules R3, R2, R5):</strong> Click <em>Simulate Edge Wi-Fi OFF</em> (clip still plays from cache!), <em>Kill WS-01 Socket</em> (MQTT Last Will warns stale sensor), or <em>Inject SHA-256 Tamper</em> (blocks corrupted clip).</li>
+      </ol>
+    </section>
+  </main>
+
+  <script>
+    const currentOrigin = window.location.origin;
+    document.getElementById("shareUrlText").textContent = currentOrigin + "/hub";
+
+    document.getElementById("btnCopyShare").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(currentOrigin + "/hub");
+        document.getElementById("btnCopyShare").textContent = "Copied!";
+        setTimeout(() => document.getElementById("btnCopyShare").textContent = "Copy Share Link", 1800);
+      } catch (_) {
+        prompt("Copy this link:", currentOrigin + "/hub");
+      }
+    });
+
+    async function refreshHub() {
+      try {
+        const r = await fetch("/api/sim/overview", { cache: "no-store" });
+        const d = await r.json();
+        const st = d.state;
+        const pill = document.getElementById("hubStatusPill");
+        if (st.edge_reachable) {
+          pill.textContent = `Edge Online • MQTT Msgs: ${d.broker.total_messages || 0}`;
+          pill.className = "pill green";
+        } else {
+          pill.textContent = "Edge Offline (C2 Test Active)";
+          pill.className = "pill amber";
+        }
+        document.getElementById("lanHint").textContent =
+          `Same-Wi-Fi LAN URL: ${d.lan_url}/hub  •  For remote phones over internet, run share_https.bat`;
+
+        const stations = [
+          { id: "WS-01", model: "SMT-P1", name: "Pick-and-Place 1", qr: "FP-WS01" },
+          { id: "WS-02", model: "SMT-F2", name: "Feeder & Printer 2", qr: "FP-WS02" },
+          { id: "WS-03", model: "AOI-R3", name: "Reflow & AOI 3", qr: "FP-WS03" }
+        ];
+        document.getElementById("hubFloorMap").innerHTML = stations.map((s) => {
+          const n = d.sim_nodes[s.id] || {};
+          const here = st.location && st.location.ws_id === s.id;
+          let cls = "status-ok", led = "led-green", label = "Running Normally";
+          if (!n.alive) { cls = "status-offline"; led = "led-amber"; label = "SENSOR OFFLINE (LWT)"; }
+          else if (n.fault_code) { cls = "status-fault"; led = "led-red"; label = "FAULT: " + n.fault_code; }
+          return `
+            <div class="machine-tile ${cls} ${here ? "tech-here" : ""}">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${s.id} • ${s.model}</strong>
+                <span class="mono muted">${s.qr}</span>
+              </div>
+              <div class="muted" style="margin-bottom:8px;">${s.name}</div>
+              <div style="font-weight:700;"><span class="machine-led ${led}"></span>${label}</div>
+              ${here ? `<div class="tech-badge">👤 Technician Here (${st.location.source})</div>` : ""}
+            </div>
+          `;
+        }).join("");
+      } catch (_) {}
+    }
+
+    refreshHub();
+    setInterval(refreshHub, 2500);
+  </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{
+  "format": "fixpoint-animated-clip-v1",
+  "clip_id": "CLIP-E305",
+  "fault_code": "E-305",
+  "machine_model": "AOI-R3",
+  "title": "Reflow Conveyor Optical Sensor Reset",
+  "version": 1,
+  "duration_sec": 20,
+  "steps": [
+    {
+      "step": 1,
+      "start_sec": 0,
+      "end_sec": 5,
+      "short": "Verify PCB exit zone is clear and conveyor temperature is safe.",
+      "short_bm": "Pastikan zon keluar PCB kosong dan suhu konveyor selamat.",
+      "details": "Wear heat-resistant ESD gloves if exit hood exceeds 50 \u00b0C.",
+      "visual_tag": "CHECK EXIT ZONE",
+      "accent": "#0B5ED7"
+    },
+    {
+      "step": 2,
+      "start_sec": 5,
+      "end_sec": 10,
+      "short": "Wipe flux residue from exit photo-sensor lens S-09.",
+      "short_bm": "Lap sisa fluks pada kanta penderia optik S-09.",
+      "details": "Sensor part: Omron EE-SX670. Use dry microfiber optical wipe\u2014never abrasive cloth.",
+      "visual_tag": "CLEAN SENSOR S-09",
+      "accent": "#0B5ED7"
+    },
+    {
+      "step": 3,
+      "start_sec": 10,
+      "end_sec": 15,
+      "short": "Hold AOI-R3 sensor calibration button for 3 seconds until blue flash.",
+      "short_bm": "Tekan butang kalibrasi AOI-R3 selama 3 saat sehingga lampu biru berkelip.",
+      "details": "Confirm baseline reflectance indicator reads 92%\u2013100% on controller.",
+      "visual_tag": "CALIBRATE S-09",
+      "accent": "#137333"
+    },
+    {
+      "step": 4,
+      "start_sec": 15,
+      "end_sec": 20,
+      "short": "Pass dummy verification board, confirm clear trigger, and tap Done.",
+      "short_bm": "Lalukan papan ujian, sahkan pengesanan lancar, dan tekan Selesai.",
+      "details": "Fault E-305 must stay cleared for 10 consecutive seconds before full speed resume.",
+      "visual_tag": "VERIFY BOARD",
+      "accent": "#137333"
+    }
+  ]
+}

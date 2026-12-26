@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: fixpoint-utem
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python media/generate_media.py
+    startCommand: python run_fixpoint.py --demo
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: FIXPOINT_HOST
+        value: "0.0.0.0"
+      - key: FIXPOINT_MQTT_USER
+        value: "fixpoint_edge"
+      - key: FIXPOINT_MQTT_PASS
+        generateValue: true
+      - key: FIXPOINT_SIM_USER
+        value: "fixpoint_ws"
+      - key: FIXPOINT_SIM_PASS
+        generateValue: true

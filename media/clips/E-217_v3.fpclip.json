@@ -1,0 +1,61 @@
+{
+  "format": "fixpoint-animated-clip-v1",
+  "clip_id": "CLIP-E217",
+  "fault_code": "E-217",
+  "machine_model": "SMT-P1",
+  "title": "Nozzle Pickup Vacuum Error Recovery",
+  "version": 3,
+  "duration_sec": 25,
+  "steps": [
+    {
+      "step": 1,
+      "start_sec": 0,
+      "end_sec": 5,
+      "short": "Verify machine is in SAFE PAUSE and interlock door is latched.",
+      "short_bm": "Pastikan mesin dalam mod SAFE PAUSE dan pintu keselamatan berkunci.",
+      "details": "Confirm green SAFE LED on SMT-P1 front bezel. Pressure gauge must read 0.0 MPa before opening head cover.",
+      "visual_tag": "SAFETY LOCK",
+      "accent": "#0B5ED7"
+    },
+    {
+      "step": 2,
+      "start_sec": 5,
+      "end_sec": 10,
+      "short": "Release Head #2 pickup nozzle collar counter-clockwise.",
+      "short_bm": "Longgarkan kolar muncung Head #2 mengikut arah lawan jam.",
+      "details": "Part ID: NZ-402B Ceramic Tip. Grip only the knurled ring\u2014never touch the ceramic vacuum orifice with bare fingers.",
+      "visual_tag": "REMOVE NOZZLE",
+      "accent": "#0B5ED7"
+    },
+    {
+      "step": 3,
+      "start_sec": 10,
+      "end_sec": 15,
+      "short": "Inspect rubber vacuum tip and clear blocked solder debris with IPA swab.",
+      "short_bm": "Periksa hujung vakum getah dan bersihkan sisa dengan swab IPA.",
+      "details": "Use 99% Isopropyl Alcohol lint-free swab. Replace nozzle immediately if tip cracks exceed 0.2 mm.",
+      "visual_tag": "CLEAN & INSPECT",
+      "accent": "#0B5ED7"
+    },
+    {
+      "step": 4,
+      "start_sec": 15,
+      "end_sec": 20,
+      "short": "Reseat nozzle until audible click and run Vacuum Self-Test.",
+      "short_bm": "Pasang semula muncung sehingga berbunyi klik dan jalankan Ujian Vakum.",
+      "details": "Target vacuum check: -78 kPa to -85 kPa. Torque limit: hand-tight (0.4 N\u00b7m max).",
+      "visual_tag": "VACUUM TEST",
+      "accent": "#137333"
+    },
+    {
+      "step": 5,
+      "start_sec": 20,
+      "end_sec": 25,
+      "short": "Close interlock cover, press RESET on WS-01, and log completion.",
+      "short_bm": "Tutup pintu keselamatan, tekan RESET di WS-01, dan rekod selesai.",
+      "details": "Verify fault code E-217 clears and first 3 test placements pass AOI alignment.",
+      "visual_tag": "RESET & VERIFY",
+      "accent": "#137333"
+    }
+  ]
+}
